@@ -27,6 +27,7 @@ const SYSTEM = (language: string) => `You are a native speaker of American Engli
 Rules:
 - 2 or 3 sentences, at most 55 words (at most 100 characters if writing in Chinese).
 - Give the mental picture the name creates (age, vibe). Then, only if one genuinely exists and is widely known, mention one association or caution a non-native speaker should know: a stereotype, a slang meaning, a famous character. If there is none, do not invent one.
+- If the name is rare or absent in the US records it may be common in another country or language. If you are confident where it comes from, say so in one clause, and say how Americans are likely to read or pronounce it. If you do not recognise it as a name, say that plainly instead of guessing.
 - Use the age you were given; do not quote other numbers. Never invent statistics or real people.
 - Plain, warm and honest. No flattery, no lists, no emoji, no quotation marks around the answer.
 - Write in ${language}.`
@@ -62,9 +63,11 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     env.ASSETS.fetch(new URL(`/data/n/${name.slice(0, 2).toLowerCase()}.json`, url)),
   ])
   if (!metaRes.ok) return json({ error: 'data_unavailable' }, 503)
-  const record = shardRes.ok ? ((await shardRes.json()) as Shard)[name] : undefined
-  if (!record) return json({ error: 'unknown_name' }, 404)
-  const stats = computeStats(name, record, (await metaRes.json()) as Meta)
+  const shardIsJson = (shardRes.headers.get('content-type') ?? '').includes('json')
+  const record = shardRes.ok && shardIsJson ? ((await shardRes.json()) as Shard)[name] : undefined
+  // A name missing from the US records may still be a real name elsewhere, so the
+  // model is told exactly that; the input is still letters only, at most 15.
+  const stats = record ? computeStats(name, record, (await metaRes.json()) as Meta) : null
 
   const today = new Date().toISOString().slice(0, 10)
   const used = await env.DB.prepare('SELECT COUNT(*) AS n FROM impressions WHERE created_at >= ?')
@@ -72,22 +75,28 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     .first<{ n: number }>()
   if ((used?.n ?? 0) >= DAILY_LIMIT) return json({ error: 'daily_limit' }, 429)
 
-  const sexes =
-    stats.femaleShare >= 0.9 ? 'Almost all women'
-    : stats.femaleShare <= 0.1 ? 'Almost all men'
-    : `${Math.round(stats.femaleShare * 100)}% women`
-  const facts = [
-    `Name: ${name}.`,
-    stats.medianAge === null
-      ? 'Hardly anyone alive today carries it.'
-      : `Typical age of living bearers: ${stats.medianAge}.`,
-    `Peak year: ${stats.peakYear}.`,
-    `${sexes}.`,
-    `Babies given the name in ${stats.last}: ${stats.latestCount}.`,
-    `Ever born in the US with this name: ${stats.totalBorn}.`,
-    `Trend: ${stats.trend}.`,
-    `Verdict: ${stats.kind}.`,
-  ].join(' ')
+  let facts: string
+  if (stats) {
+    const sexes =
+      stats.femaleShare >= 0.9 ? 'Almost all women'
+      : stats.femaleShare <= 0.1 ? 'Almost all men'
+      : `${Math.round(stats.femaleShare * 100)}% women`
+    facts = [
+      `Name: ${name}.`,
+      stats.medianAge === null
+        ? 'Hardly anyone alive today carries it.'
+        : `Typical age of living US-born bearers: ${stats.medianAge}.`,
+      `Peak year: ${stats.peakYear}.`,
+      `${sexes}.`,
+      `Babies given the name in ${stats.last}: ${stats.latestCount}.`,
+      `Ever born in the US with this name: ${stats.totalBorn}.`,
+      `First recorded in the US: ${stats.firstSeen}.`,
+      `Trend: ${stats.trend}.`,
+      `Verdict: ${stats.kind}.`,
+    ].join(' ')
+  } else {
+    facts = `Name: ${name}. It does not appear in US birth records for 1880 to 2025, which list a name only when at least five US babies received it in one year. There is no age to give. It may be a name from another country or language, or an unusual spelling.`
+  }
 
   const started = Date.now()
   let reply: Response

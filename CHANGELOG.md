@@ -3,7 +3,37 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.3.0 — 11:45
+## v0.4.0 — 11:38 (event version v3: changes made in response to peer feedback)
+
+Two peer reviewers from the event tried v2 at 11:26–11:29 and left these notes:
+
+1. "I got a reply and it says I'm rare because I'm not from US, so you should definitely
+   try for names other then US"
+2. "Hi. I was not sure how exactly you got that particular number but good luck with your
+   project"
+
+Changes made in response:
+
+- For note 2: every age now says what it is in one line under the number ("The middle age
+  of the roughly 14,800 US-born people named Denis who are alive today") and has a "How
+  did we get 59?" link that opens the three steps with that name's own figures: births
+  counted, how many are estimated to be alive, and where the middle falls.
+- For note 1: the verdict "Rare find" is now "Rare in the US", and the text says plainly
+  that the records cover US births only, so a name can be rare here and common elsewhere.
+  The data cannot cover other countries, so the page no longer implies it does.
+- For note 1: a name missing from the records used to be a dead end. The page now explains
+  that the records are US-only and offers to ask the open model where the name comes from
+  and how Americans are likely to read it. The model is told to say so when it does not
+  recognise a name.
+- Lookups are counted only after a name has stayed on screen for 1.5 seconds, because the
+  counter had recorded partly typed names ("De", "Deni") as lookups. Those two rows were
+  relabelled as keystrokes in the database.
+- The public counter leaves out the builder's own test visits (tagged `selftest`).
+- Shared links carry `src=share`, so visits that come from a shared link can be told apart.
+
+Before and after screenshots are in `docs/evidence/`.
+
+## v0.3.0 — 11:31
 
 - New: "Save as an image". Draws a 3:4 share card for any name (age, verdict stamp, chart)
   in the browser, with download, native share where available, and press-and-hold to save

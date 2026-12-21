@@ -7,6 +7,8 @@ interface Props {
   name: string
   lang: Lang
   t: Strings
+  /** the name is not in the US records; ask where it comes from instead */
+  unknown?: boolean
 }
 
 /**
@@ -14,7 +16,7 @@ interface Props {
  * model on Nebius Token Factory. Asked for explicitly, labelled as AI, and
  * shown with the model name and its real response time.
  */
-export function Impression({ name, lang, t }: Props) {
+export function Impression({ name, lang, t, unknown = false }: Props) {
   const [askedFor, setAskedFor] = useState<string | null>(null)
   const key = `${name}:${lang}`
   const asked = askedFor === key
@@ -31,8 +33,8 @@ export function Impression({ name, lang, t }: Props) {
     code === 'daily_limit' ? t.imp.limit : code === 'unknown_name' ? t.imp.unknown : t.imp.failed
 
   return (
-    <section className="px-5 pt-12 sm:px-10 sm:pt-14">
-      <h2 className="font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">{t.imp.title}</h2>
+    <section className={`px-5 sm:px-10 ${unknown ? 'pt-3' : 'pt-12 sm:pt-14'}`}>
+      {!unknown && <h2 className="font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">{t.imp.title}</h2>}
 
       {!asked || note.isError ? (
         <div className="mt-4">
@@ -50,7 +52,7 @@ export function Impression({ name, lang, t }: Props) {
             }}
             className="cursor-pointer border-2 border-ink px-5 py-3 text-left font-mono text-sm transition-colors hover:bg-ink hover:text-paper"
           >
-            {asked ? t.retry : t.imp.ask(name)}
+            {asked ? t.retry : unknown ? t.imp.askOrigin(name) : t.imp.ask(name)}
           </button>
           <p className="mt-3 max-w-[70ch] font-mono text-[11px] leading-relaxed text-ink-soft sm:text-xs">
             {t.imp.caveat}

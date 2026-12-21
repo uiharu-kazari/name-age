@@ -15,7 +15,7 @@ export interface Strings {
   example: string
   yearsOld: string
   typicalAge: (name: string) => string
-  persona: (name: string, age: number, who: Who) => string
+  persona: (name: string, age: number, who: Who, usBorn?: boolean) => string
   spread: (young: number, old: number) => string
   kind: Record<Kind, string>
   kindNote: Record<Kind, string>
@@ -53,6 +53,16 @@ export interface Strings {
   methodBody: (first: number, last: number, life: string) => string
   builtFor: string
   smallSample: (people: string) => string
+  rareNote: (born: string) => string
+  notFoundAsk: string
+  how: {
+    line: (name: string, alive: string) => string
+    open: (age: number) => string
+    born: (name: string, born: string, first: number, last: number) => string
+    alive: (alive: string, peakBorn: string, peakYear: number, peakAlive: string) => string
+    middle: (age: number, young: number, old: number) => string
+    source: string
+  }
   youMark: (year: number) => string
   fit: {
     title: string
@@ -75,6 +85,7 @@ export interface Strings {
   imp: {
     title: string
     ask: (name: string) => string
+    askOrigin: (name: string) => string
     loading: string
     meta: (model: string, seconds: string, cached: boolean) => string
     caveat: string
@@ -100,14 +111,14 @@ export const STRINGS: Record<Lang, Strings> = {
     example: 'Example',
     yearsOld: 'years old',
     typicalAge: (name) => `typical age of a living ${name}`,
-    persona: (name, age, who) =>
-      `The typical living ${name} is ${/^8|^11|^18/.test(String(age)) ? 'an' : 'a'} ${age}-year-old ${
+    persona: (name, age, who, usBorn) =>
+      `The typical ${usBorn ? 'US-born' : 'living'} ${name} is ${/^8|^11|^18/.test(String(age)) ? 'an' : 'a'} ${age}-year-old ${
         who === 'person' ? 'American' : who
       }.`,
     spread: (young, old) => `Half of them are between ${young} and ${old}.`,
     kind: {
       extinct: 'Out of print',
-      rare: 'Rare find',
+      rare: 'Rare in the US',
       comeback: 'Comeback name',
       timeless: 'Timeless',
       silent: 'Great-grandparent name',
@@ -119,7 +130,7 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     kindNote: {
       extinct: 'Hardly anyone alive today was given this name.',
-      rare: 'Fewer than 2,000 Americans have ever been given it.',
+      rare: 'Rare in US records. That says nothing about the rest of the world.',
       comeback: 'Common a century ago, nearly gone by mid-century, and back on birth certificates now.',
       timeless: 'In steady use for generations, so it says almost nothing about age.',
       silent: 'Most were born before 1946. You meet more of them in family albums than in classrooms.',
@@ -151,7 +162,7 @@ export const STRINGS: Record<Lang, Strings> = {
     noAgeNote: 'Too few living bearers to estimate an age.',
     notFoundTitle: (name) => `No record of “${name}”.`,
     notFoundBody:
-      'A name is in the records only if at least five US babies received it in a single year. Check the spelling, or try a close one.',
+      'These records cover births in the United States only, and list a name when at least five US babies received it in one year. A name can be missing here and common in the rest of the world. If it is a spelling slip, try a close match.',
     didYouMean: 'Close matches',
     nonLatin: 'Type the name in English letters.',
     loading: 'Reading the registry…',
@@ -167,6 +178,20 @@ export const STRINGS: Record<Lang, Strings> = {
       `Births come from US Social Security Administration records, ${first}–${last}, which list a name for any year in which at least five babies received it. The number still alive is an estimate: each year’s births multiplied by the chance of surviving to today (${life}). It covers people born in the US only and ignores migration, so read it as a well-grounded estimate, not a census.`,
     builtFor: 'Built for Merry Shipmas 2026.',
     smallSample: (people) => `Small sample: about ${people} living people, so treat the age as rough.`,
+    rareNote: (born) =>
+      `Only ${born} US-born people have this name on record. It may be common elsewhere: the records cover US births only, so this is the name’s age in America, not in the world.`,
+    notFoundAsk: 'The records can’t help here, but an open model may know the name:',
+    how: {
+      line: (name, alive) => `The middle age of the roughly ${alive} US-born people named ${name} who are alive today.`,
+      open: (age) => `How did we get ${age}?`,
+      born: (name, born, first, last) =>
+        `Count the births. ${born} US babies were named ${name} between ${first} and ${last}, according to Social Security records.`,
+      alive: (alive, peakBorn, peakYear, peakAlive) =>
+        `Estimate who is still alive. Each year’s babies are multiplied by the chance of living to today from the official US life table. Of the ${peakBorn} born in ${peakYear}, about ${peakAlive} are alive. In total: about ${alive}.`,
+      middle: (age, young, old) =>
+        `Take the middle. Line those people up from youngest to oldest: the one in the middle is ${age}. A quarter are younger than ${young}, a quarter older than ${old}.`,
+      source: 'No AI is involved in this number. The chart below shows steps 1 and 2 year by year.',
+    },
     youMark: (year) => `you, ${year}`,
     fit: {
       title: 'Does it fit you?',
@@ -194,6 +219,7 @@ export const STRINGS: Record<Lang, Strings> = {
     imp: {
       title: 'How it lands · optional AI note',
       ask: (name) => `Ask an open model how “${name}” lands with Americans`,
+      askOrigin: (name) => `Ask an open model where “${name}” comes from`,
       loading: 'Asking the model…',
       meta: (model, seconds, cached) =>
         `${model} on Nebius Token Factory · ${cached ? `first answered in ${seconds} s, saved since` : `answered in ${seconds} s`}`,
@@ -227,12 +253,12 @@ export const STRINGS: Record<Lang, Strings> = {
     example: '示例',
     yearsOld: '岁',
     typicalAge: (name) => `在世的 ${name} 的典型年龄`,
-    persona: (name, age, who) =>
-      `现在美国最典型的 ${name}，是一位 ${age} 岁的${who === 'woman' ? '女士' : who === 'man' ? '男士' : '美国人'}。`,
+    persona: (name, age, who, usBorn) =>
+      `${usBorn ? '在美国出生的' : '现在美国最典型的'} ${name}${usBorn ? ' 里，最典型的' : '，'}是一位 ${age} 岁的${who === 'woman' ? '女士' : who === 'man' ? '男士' : '美国人'}。`,
     spread: (young, old) => `其中一半人的年龄在 ${young} 到 ${old} 岁之间。`,
     kind: {
       extinct: '已经绝版',
-      rare: '小众稀有款',
+      rare: '在美国很少见',
       comeback: '复古回潮款',
       timeless: '经典常青款',
       silent: '太爷爷太奶奶辈',
@@ -244,7 +270,7 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     kindNote: {
       extinct: '如今几乎没有在世的美国人叫这个名字。',
-      rare: '历史上叫这个名字的美国人不到 2,000 个。',
+      rare: '在美国的记录里很少见，但这并不代表它在世界其他地方也少见。',
       comeback: '一百年前很常见，上世纪中叶几乎消失，现在又回到了出生证明上。',
       timeless: '几代人一直在用，所以从名字几乎猜不出年龄。',
       silent: '大多出生在 1946 年以前，在老相册里比在教室里更常见。',
@@ -275,7 +301,8 @@ export const STRINGS: Record<Lang, Strings> = {
     noAge: '—',
     noAgeNote: '在世的人太少，无法估算年龄。',
     notFoundTitle: (name) => `记录里没有“${name}”。`,
-    notFoundBody: '只有某一年至少有 5 个美国新生儿取了这个名字，它才会进入记录。检查一下拼写，或者试试相近的名字。',
+    notFoundBody:
+      '这份记录只覆盖在美国出生的人，而且某一年至少有 5 个美国新生儿取了这个名字才会被收录。所以一个名字可能在这里查不到，却在世界其他地方很常见。如果只是拼写问题，可以试试相近的名字。',
     didYouMean: '相近的名字',
     nonLatin: '请用英文字母输入名字。',
     loading: '正在翻阅出生登记册…',
@@ -291,6 +318,20 @@ export const STRINGS: Record<Lang, Strings> = {
       `出生人数来自美国社会保障局（SSA）${first}–${last} 年的记录：某一年至少有 5 个新生儿取了某个名字，这个名字才会被收录。“如今在世”是估算值：用每年的出生人数乘以活到今天的概率（${life}）。它只统计在美国出生的人，也没有考虑移民，所以请把它当作有依据的估算，而不是人口普查。`,
     builtFor: '为 Merry Shipmas 2026 而作。',
     smallSample: (people) => `样本很小：在世的只有大约 ${people} 人，年龄仅供参考。`,
+    rareNote: (born) =>
+      `记录里只有 ${born} 个在美国出生的人叫这个名字。它在别的国家可能很常见：这份记录只统计美国的出生人口，所以这是这个名字“在美国”的年龄，而不是在全世界的年龄。`,
+    notFoundAsk: '记录帮不上忙，不过开源模型也许认识这个名字：',
+    how: {
+      line: (name, alive) => `大约 ${alive} 位在美国出生、如今仍在世的 ${name} 的年龄中位数。`,
+      open: (age) => `${age} 岁是怎么算出来的？`,
+      born: (name, born, first, last) =>
+        `先数出生人数。根据美国社会保障局的记录，${first} 到 ${last} 年间共有 ${born} 个美国新生儿取名 ${name}。`,
+      alive: (alive, peakBorn, peakYear, peakAlive) =>
+        `再估算还有多少人在世。用官方生命表里“活到今天的概率”乘以每一年的出生人数。比如 ${peakYear} 年出生的 ${peakBorn} 人里，大约还有 ${peakAlive} 人在世。合计约 ${alive} 人。`,
+      middle: (age, young, old) =>
+        `最后取中间。把这些人从小到大排成一队，站在正中间的那位 ${age} 岁。四分之一的人小于 ${young} 岁，四分之一的人大于 ${old} 岁。`,
+      source: '这个数字完全不涉及 AI。下面的图表逐年展示了第 1、2 步。',
+    },
     youMark: (year) => `你，${year}`,
     fit: {
       title: '这个名字适合你吗？',
@@ -318,6 +359,7 @@ export const STRINGS: Record<Lang, Strings> = {
     imp: {
       title: '母语者听感 · 可选的 AI 点评',
       ask: (name) => `让开源模型说说美国人听到“${name}”的感觉`,
+      askOrigin: (name) => `问问开源模型“${name}”这个名字从哪里来`,
       loading: '正在询问模型…',
       meta: (model, seconds, cached) =>
         `${model}，运行于 Nebius Token Factory · ${cached ? `首次回答用时 ${seconds} 秒，已保存` : `回答用时 ${seconds} 秒`}`,

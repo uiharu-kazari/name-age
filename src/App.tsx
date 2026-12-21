@@ -82,12 +82,17 @@ export default function App() {
 
   useEffect(() => track('visit'), [])
   const foundName = stats && !isExample ? stats.name : null
+  // count a lookup only once the name has stayed on screen, not for every keystroke
   useEffect(() => {
-    if (foundName) track('lookup', foundName, usePrefs.getState().lang)
+    if (!foundName) return
+    const id = setTimeout(() => track('lookup', foundName, usePrefs.getState().lang), 1500)
+    return () => clearTimeout(id)
   }, [foundName])
   const missedName = notFound ? name : null
   useEffect(() => {
-    if (missedName) track('miss', missedName, usePrefs.getState().lang)
+    if (!missedName) return
+    const id = setTimeout(() => track('miss', missedName, usePrefs.getState().lang), 1500)
+    return () => clearTimeout(id)
   }, [missedName])
 
   const usage = useQuery({ queryKey: ['usage'], queryFn: fetchStats, staleTime: 60_000, retry: false })
@@ -186,7 +191,16 @@ export default function App() {
             </button>
           </Notice>
         ) : notFound ? (
-          <Notice title={t.notFoundTitle(name)} body={t.notFoundBody}>
+          <Notice
+            title={t.notFoundTitle(name)}
+            body={t.notFoundBody}
+            after={
+              <div className="-mx-5 sm:-mx-10">
+                <p className="px-5 pt-10 font-mono text-sm text-ink-soft sm:px-10">{t.notFoundAsk}</p>
+                <Impression name={name} lang={lang} t={t} unknown />
+              </div>
+            }
+          >
             {close.length > 0 && (
               <p className="font-mono text-sm text-ink-soft">
                 {t.didYouMean}:{' '}
@@ -265,12 +279,20 @@ function LangToggle({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => 
   )
 }
 
-function Notice({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
+interface NoticeProps {
+  title: string
+  body: string
+  children?: React.ReactNode
+  after?: React.ReactNode
+}
+
+function Notice({ title, body, children, after }: NoticeProps) {
   return (
     <div className="animate-rise px-5 sm:px-10">
       <h2 className="font-display text-3xl font-[520] sm:text-5xl">{title}</h2>
-      <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{body}</p>
+      <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-ink-soft">{body}</p>
       <div className="mt-6">{children}</div>
+      {after}
     </div>
   )
 }
@@ -296,7 +318,7 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
 
   const [copied, setCopied] = useState(false)
   const share = async () => {
-    const url = `${location.origin}/?n=${stats.name}`
+    const url = `${location.origin}/?n=${stats.name}&src=share`
     const text = t.shareText(stats.name, stats.medianAge)
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
@@ -328,7 +350,7 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
 
   return (
     <div className={`transition-opacity duration-200 ${busy ? 'opacity-45' : ''}`}>
-      <section className="grid items-end gap-x-14 gap-y-7 px-5 sm:px-10 lg:grid-cols-[auto_1fr]">
+      <section className="grid items-start gap-x-14 gap-y-7 px-5 sm:px-10 lg:grid-cols-[minmax(0,27rem)_1fr]">
         <div>
           <p className="font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">
             {isExample ? `${t.example} · ` : ''}
@@ -338,26 +360,49 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
             {age ?? t.noAge}
           </p>
           <p className="mt-4 font-mono text-xs tracking-wide text-ink-soft sm:text-[13px]">
-            {stats.medianAge === null ? t.noAgeNote : `${t.yearsOld} · ${t.typicalAge(stats.name)}`}
+            {stats.medianAge === null ? t.noAgeNote : `${t.yearsOld} · ${t.how.line(stats.name, round(stats.totalAlive))}`}
           </p>
           {stats.medianAge !== null && stats.totalAlive < 300 && (
             <p className="mt-1 font-mono text-xs text-stamp">{t.smallSample(fmt.format(Math.round(stats.totalAlive)))}</p>
           )}
+          {stats.medianAge !== null && stats.youngAge !== null && stats.oldAge !== null && (
+            <details className="group mt-3 max-w-[46ch]">
+              <summary className="cursor-pointer list-none font-mono text-[13px] text-ink underline decoration-stamp decoration-2 underline-offset-4 hover:text-stamp [&::-webkit-details-marker]:hidden">
+                {t.how.open(stats.medianAge)}
+                <span className="ml-1 inline-block transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-[15px] leading-relaxed text-ink-soft marker:font-mono marker:text-stamp">
+                <li>{t.how.born(stats.name, fmt.format(stats.totalBorn), stats.firstSeen, stats.last)}</li>
+                <li>
+                  {t.how.alive(
+                    round(stats.totalAlive),
+                    fmt.format(stats.peakCount),
+                    stats.peakYear,
+                    round(stats.living[stats.peakYear - stats.first]),
+                  )}
+                </li>
+                <li>{t.how.middle(stats.medianAge, stats.youngAge, stats.oldAge)}</li>
+              </ol>
+              <p className="mt-3 font-mono text-xs leading-relaxed text-ink-soft">{t.how.source}</p>
+            </details>
+          )}
         </div>
 
-        <div className="max-w-[46ch] pb-1">
+        <div className="max-w-[46ch] pb-1 lg:pt-7">
           <span key={`${stats.name}-${stats.kind}`} className="stamp animate-stamp text-[13px] sm:text-sm">
             {t.kind[stats.kind]}
           </span>
           {stats.medianAge !== null && (
             <p className="mt-5 font-display text-[1.45rem] leading-[1.25] font-[440] sm:text-[1.9rem]">
-              {t.persona(stats.name, stats.medianAge, who)}{' '}
+              {t.persona(stats.name, stats.medianAge, who, stats.kind === 'rare')}{' '}
               {stats.youngAge !== null && stats.oldAge !== null && stats.oldAge > stats.youngAge
                 ? t.spread(stats.youngAge, stats.oldAge)
                 : ''}
             </p>
           )}
-          <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">{t.kindNote[stats.kind]}</p>
+          <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">
+            {stats.kind === 'rare' ? t.rareNote(fmt.format(stats.totalBorn)) : t.kindNote[stats.kind]}
+          </p>
         </div>
       </section>
 

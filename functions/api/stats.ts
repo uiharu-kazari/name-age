@@ -1,5 +1,6 @@
 // GET /api/stats — public, aggregated usage numbers and the most recent names
 // looked up. Only counts; no visitor ids leave the database.
+// Visits tagged ?src=selftest are the builder's own test runs and are left out.
 interface Env {
   DB: {
     prepare(sql: string): {
@@ -17,16 +18,16 @@ export const onRequestGet = async ({ env }: { env: Env }) => {
          COUNT(DISTINCT visitor) AS visitors,
          COUNT(DISTINCT CASE WHEN type = 'lookup' THEN visitor END) AS active,
          COUNT(DISTINCT CASE WHEN type = 'lookup' THEN name END) AS names
-       FROM events`,
+       FROM events WHERE src != 'selftest'`,
     ).first<{ lookups: number; visitors: number; active: number; names: number }>(),
     env.DB.prepare(
       `SELECT src, COUNT(DISTINCT visitor) AS visitors,
               COUNT(CASE WHEN type = 'lookup' THEN 1 END) AS lookups
-       FROM events GROUP BY src ORDER BY visitors DESC LIMIT 20`,
+       FROM events WHERE src != 'selftest' GROUP BY src ORDER BY visitors DESC LIMIT 20`,
     ).all<{ src: string; visitors: number; lookups: number }>(),
     env.DB.prepare(
       `SELECT name, MAX(id) AS latest FROM events
-       WHERE type = 'lookup' AND name IS NOT NULL
+       WHERE type = 'lookup' AND name IS NOT NULL AND src != 'selftest'
        GROUP BY name ORDER BY latest DESC LIMIT 14`,
     ).all<{ name: string }>(),
   ])
