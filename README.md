@@ -1,32 +1,62 @@
-# React + TypeScript + Vite
+# Name Age
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**How old does your name sound?** Type any first name and see the typical age of the
+people who carry it, worked out from 145 years of US birth records.
 
-Currently, two official plugins are available:
+Live: https://nameage.pages.dev
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Linda sounds 73. Jennifer sounds 47. Liam sounds 8. The answer comes from data, not a
+language model: every lookup reads real birth counts and a real life table.
 
-## React Compiler
+## What it does
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Age of a name.** The median age of the estimated living US-born bearers of the name.
+- **Births vs. still alive.** A chart from 1880 to 2025: how many babies received the name
+  each year, and how many of them are estimated to be alive today.
+- **A verdict.** Great-grandparent name, Boomer name, Gen X name, Millennial name, Gen Z
+  name, playground name, timeless, comeback or rare find.
+- **English and Chinese.** Many English learners choose their own English name; this shows
+  whether the one they picked sounds like a classmate or like a grandparent.
 
-## Expanding the Oxlint configuration
+## How the number is made
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+1. Births per year come from the US Social Security Administration's national baby-name
+   files, 1880 to 2025 (public domain). A name is listed for a year only if at least five
+   babies received it.
+2. Each year's births are multiplied by the chance of surviving from birth to today, taken
+   from the SSA Period Life Table, 2023 (as used in the 2026 Trustees Report), separately
+   for men and women.
+3. The typical age is the median of that estimated living population; the "half of them
+   are between" range is its interquartile range.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+It covers people born in the US only and ignores migration. Treat it as a well-grounded
+estimate, not a census.
+
+## Stack
+
+React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand, Lucide. Static site
+on Cloudflare Pages. The data pipeline is one Python script with no dependencies:
+
+```sh
+python3 -I scripts/build_data.py <folder with yobYYYY.txt files> public/data \
+  scripts/source/ssa-period-life-table-2023.json
+pnpm install
+pnpm dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The names data is split into 464 small files by the first two letters of the name, so a
+lookup downloads only the slice it needs.
+
+## Starting point (Merry Shipmas 2026)
+
+This project started from an empty folder on 21 December 2026 at 10:35 JST (01:35 UTC),
+about six and a half hours before the submission deadline. The first commit is the
+`create-vite` React + TypeScript template plus the first working version. There was no
+earlier code, design or data work. See [CHANGELOG.md](CHANGELOG.md) for each release.
+
+Tools used: Claude Code (Claude Fable 5.2) wrote the code under the builder's direction.
+Fonts: Fraunces and IBM Plex Mono (SIL Open Font License), self-hosted.
+
+## License
+
+Code: MIT. Data: US government public domain.

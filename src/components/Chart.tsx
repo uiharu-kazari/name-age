@@ -80,7 +80,8 @@ export function Chart({ stats, lang, youYear, youLabel }: Props) {
   const peakX = x(idx(stats.peakYear))
   const medianYear = stats.medianAge === null ? null : stats.refYear - stats.medianAge
   const medianX = medianYear === null ? 0 : x(idx(medianYear))
-  const medianRight = medianX < width / 2
+  // put the label on the side away from the peak, unless it would run off the edge
+  const medianRight = medianX > width - 190 ? false : medianX < 190 ? true : peakX <= medianX
   const step = small ? 20 : 10
   const ticks: number[] = []
   for (let year = Math.ceil(stats.first / step) * step; year <= stats.last; year += step) ticks.push(year)
