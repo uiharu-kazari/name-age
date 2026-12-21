@@ -24,6 +24,9 @@ language model: every lookup reads real birth counts and a real life table.
 - **How it lands (optional AI note).** An open model on Nebius Token Factory describes how
   the name lands with Americans today. See "Where the open model is used" below.
 - **Save as an image.** A share card drawn in the browser, for image-first platforms.
+- **Which name is older?** A ten-pair guessing game drawn from the 320 best-known names,
+  using the same ages a lookup shows. The first pairs are decades apart; the last three are
+  only a few years apart. The score can be shared as a link.
 
 ## How the number is made
 
@@ -61,15 +64,17 @@ public records.
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand, Lucide. Static site
-on Cloudflare Pages, with three small Pages Functions and a D1 database (`schema.sql`).
-The data pipeline is one Python script with no dependencies:
+on Cloudflare Pages, with four small Pages Functions and a D1 database (`schema.sql`).
+The data pipeline is one Python script with no dependencies, plus a short Node script that
+lists the names for the game:
 
 ```sh
 python3 -I scripts/build_data.py <folder with yobYYYY.txt files> public/data \
   scripts/source/ssa-period-life-table-2023.json
+node scripts/build_game.mts   # Node 24: writes public/data/game.json with the page's own statistics code
 pnpm install
 pnpm dev
-pnpm test   # unit tests for the statistics, including checks against the published data
+pnpm test   # unit tests for the statistics and the game, including checks against the published data
 ```
 
 The names data is split into 464 small files by the first two letters of the name, so a

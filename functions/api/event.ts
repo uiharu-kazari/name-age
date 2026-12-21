@@ -6,7 +6,7 @@ interface Env {
   DB: { prepare(sql: string): { bind(...values: unknown[]): { run(): Promise<unknown> } } }
 }
 
-const TYPES = new Set(['visit', 'lookup', 'miss', 'share', 'card', 'impression', 'fit', 'pick'])
+const TYPES = new Set(['visit', 'lookup', 'miss', 'share', 'card', 'impression', 'fit', 'pick', 'play', 'score'])
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   let body: Record<string, unknown>

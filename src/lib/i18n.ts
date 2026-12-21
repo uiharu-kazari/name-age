@@ -94,6 +94,28 @@ export interface Strings {
     failed: string
   }
   card: { make: string; title: string; hint: string; download: string; shareNative: string; close: string; failed: string }
+  game: {
+    title: string
+    intro: string
+    invite: string
+    round: (n: number, total: number) => string
+    or: string
+    choose: (name: string) => string
+    right: string
+    wrong: string
+    reveal: (older: string, olderAge: number, younger: string, youngerAge: number) => string
+    next: string
+    finish: string
+    lookup: (name: string) => string
+    scoreLine: (score: number, total: number) => string
+    verdict: (score: number) => string
+    verdictNote: (score: number) => string
+    share: string
+    shareText: (score: number, total: number) => string
+    again: string
+    back: string
+    marks: (right: number, wrong: number) => string
+  }
   recent: string
   counted: (lookups: string, visitors: string) => string
   privacy: string
@@ -238,6 +260,38 @@ export const STRINGS: Record<Lang, Strings> = {
       close: 'Close',
       failed: 'The image could not be made on this device.',
     },
+    game: {
+      title: 'Which name is older?',
+      intro: 'Ten pairs of names. Pick the one that sounds older. It starts easy and gets close.',
+      invite: 'or play: which name is older?',
+      round: (n, total) => `Pair ${n} of ${total}`,
+      or: 'or',
+      choose: (name) => `${name} sounds older`,
+      right: 'Right',
+      wrong: 'Wrong',
+      reveal: (older, olderAge, younger, youngerAge) =>
+        `${older} sounds ${olderAge} and ${younger} sounds ${youngerAge}: ${olderAge - youngerAge} years apart.`,
+      next: 'Next pair',
+      finish: 'See my score',
+      lookup: (name) => `Look up ${name}`,
+      scoreLine: (score, total) => `You got ${score} of ${total}.`,
+      verdict: (score) =>
+        score >= 10 ? 'Perfect ear' : score >= 8 ? 'Sharp ear' : score >= 6 ? 'Decent ear' : 'Fooled by names',
+      verdictNote: (score) =>
+        score >= 10
+          ? 'Every pair right. You could work at the registry.'
+          : score >= 8
+            ? 'You can hear a generation in a name. The last three pairs are only a few years apart.'
+            : score >= 6
+              ? 'Better than a coin flip. The last three pairs are only a few years apart.'
+              : 'About what a coin flip scores. Names hide their age better than you would think.',
+      share: 'Copy my score',
+      shareText: (score, total) =>
+        `I got ${score}/${total} telling which first names sound older. Can you beat that?`,
+      again: 'Play again',
+      back: 'Look up a name',
+      marks: (right, wrong) => `${right} right, ${wrong} wrong so far`,
+    },
     recent: 'Recently looked up',
     counted: (lookups, visitors) => `${lookups} lookups by ${visitors} visitors so far`,
     privacy: 'Usage is counted anonymously: no cookies, no accounts, no IP addresses stored. Only common names are ever listed as recently looked up.',
@@ -378,6 +432,36 @@ export const STRINGS: Record<Lang, Strings> = {
       shareNative: '分享',
       close: '关闭',
       failed: '这台设备暂时无法生成图片。',
+    },
+    game: {
+      title: '哪个名字更老？',
+      intro: '一共 10 组英文名，每组选出听起来年纪更大的那个。前几组很简单，越往后越接近。',
+      invite: '或者玩一把：哪个名字更老？',
+      round: (n, total) => `第 ${n} / ${total} 组`,
+      or: '还是',
+      choose: (name) => `${name} 听起来更老`,
+      right: '答对了',
+      wrong: '答错了',
+      reveal: (older, olderAge, younger, youngerAge) =>
+        `${older} 听起来 ${olderAge} 岁，${younger} ${youngerAge} 岁，差了 ${olderAge - youngerAge} 岁。`,
+      next: '下一组',
+      finish: '看看成绩',
+      lookup: (name) => `查查 ${name}`,
+      scoreLine: (score, total) => `${total} 组里你答对了 ${score} 组。`,
+      verdict: (score) => (score >= 10 ? '耳朵满分' : score >= 8 ? '耳朵很灵' : score >= 6 ? '还算靠谱' : '被名字骗了'),
+      verdictNote: (score) =>
+        score >= 10
+          ? '全对。你可以去出生登记处上班了。'
+          : score >= 8
+            ? '你能从名字里听出年代。最后三组只差几岁，错了不丢人。'
+            : score >= 6
+              ? '比抛硬币强一些。最后三组只差几岁，确实难。'
+              : '和抛硬币差不多。名字比看上去更会藏年龄。',
+      share: '复制我的成绩',
+      shareText: (score, total) => `“哪个英文名更老？”${total} 组我答对了 ${score} 组，你来试试？`,
+      again: '再来一轮',
+      back: '查一个名字',
+      marks: (right, wrong) => `目前答对 ${right} 组，答错 ${wrong} 组`,
     },
     recent: '大家刚刚查过',
     counted: (lookups, visitors) => `目前已有 ${visitors} 位访客查询了 ${lookups} 次`,

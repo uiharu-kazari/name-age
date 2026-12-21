@@ -3,6 +3,7 @@ import { Check, Link2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Chart } from './components/Chart'
 import { Fit } from './components/Fit'
+import { Game } from './components/Game'
 import { Impression } from './components/Impression'
 import { ShareCard } from './components/ShareCard'
 import { cleanName, fetchMeta, fetchShard, hasNonLatin, shardKey } from './lib/data'
@@ -48,6 +49,9 @@ export default function App() {
     const id = setTimeout(() => setTyped(cleanName(input)), 320)
     return () => clearTimeout(id)
   }, [input])
+
+  // the game on its own: opened from a shared score link or the invitation under the name field
+  const [playing, setPlaying] = useState(() => new URLSearchParams(location.search).has('play'))
 
   const name = typed.length >= 2 ? typed : EXAMPLE
   const isExample = typed.length < 2
@@ -100,20 +104,28 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    if (stats && !isExample) params.set('n', stats.name)
+    if (playing) params.set('play', '1')
+    else params.delete('play')
+    if (stats && !isExample && !playing) params.set('n', stats.name)
     else params.delete('n')
     const query = params.toString()
     history.replaceState(null, '', query ? `?${query}` : location.pathname)
-    document.title =
-      stats && !isExample && stats.medianAge !== null
+    document.title = playing
+      ? `${t.game.title} — Name Age`
+      : stats && !isExample && stats.medianAge !== null
         ? `${stats.name}: ${stats.medianAge} — Name Age`
         : 'Name Age — how old does your name sound?'
-  }, [stats, isExample])
+  }, [stats, isExample, playing, t])
 
   const pick = (value: string) => {
+    setPlaying(false)
     setInput(value)
     setTyped(value)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const play = (on: boolean) => {
+    setPlaying(on)
+    window.scrollTo({ top: 0 })
   }
 
   return (
@@ -128,103 +140,121 @@ export default function App() {
         <LangToggle lang={lang} onChange={setLang} />
       </header>
 
-      <form
-        className="px-5 pt-8 sm:px-10 sm:pt-12"
-        onSubmit={(e) => {
-          e.preventDefault()
-          setTyped(cleanName(input))
-          ;(document.activeElement as HTMLElement | null)?.blur()
-        }}
-      >
-        <label className="flex flex-wrap items-baseline gap-x-[0.35em] gap-y-1 font-display text-[clamp(1.7rem,4.6vw,3.25rem)] leading-tight font-[420]">
-          <span>{t.askBefore}</span>
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t.placeholder}
-            aria-label={t.inputLabel}
-            autoCapitalize="words"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            maxLength={24}
-            className="w-[8.2em] max-w-full border-b-[3px] border-ink bg-transparent pb-0.5 text-stamp italic placeholder:text-ink-soft/55 placeholder:not-italic focus:border-stamp focus:outline-none"
-          />
-          <span>{t.askAfter}</span>
-        </label>
-        <p className="mt-4 font-mono text-[13px] leading-relaxed text-ink-soft sm:text-sm">
-          {hasNonLatin(input) ? (
-            <span className="text-stamp">{t.nonLatin}</span>
-          ) : (
-            <>
-              {t.tryLabel}{' '}
-              {t.tries.map((n, i) => (
-                <span key={n}>
-                  <button
-                    type="button"
-                    onClick={() => pick(n)}
-                    className="cursor-pointer underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
-                  >
-                    {n}
-                  </button>
-                  {i < t.tries.length - 1 ? ', ' : ''}
-                </span>
-              ))}
-            </>
-          )}
-        </p>
-      </form>
-
-      <main className="flex-1 pt-8 sm:pt-10" aria-live="polite">
-        {failed ? (
-          <Notice title={t.errorTitle} body={t.errorBody}>
-            <button
-              type="button"
-              onClick={() => {
-                void meta.refetch()
-                void shard.refetch()
-              }}
-              className="cursor-pointer border-2 border-ink px-4 py-2 font-mono text-sm hover:bg-ink hover:text-paper"
-            >
-              {t.retry}
-            </button>
-          </Notice>
-        ) : notFound ? (
-          <Notice
-            title={t.notFoundTitle(name)}
-            body={t.notFoundBody}
-            after={
-              <div className="-mx-5 sm:-mx-10">
-                <p className="px-5 pt-10 font-mono text-sm text-ink-soft sm:px-10">{t.notFoundAsk}</p>
-                <Impression name={name} lang={lang} t={t} unknown />
-              </div>
-            }
+      {playing ? (
+        <main className="flex-1">
+          <Game t={t} lang={lang} lead onPick={pick} onBack={() => play(false)} />
+        </main>
+      ) : (
+        <>
+          <form
+            className="px-5 pt-8 sm:px-10 sm:pt-12"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setTyped(cleanName(input))
+              ;(document.activeElement as HTMLElement | null)?.blur()
+            }}
           >
-            {close.length > 0 && (
-              <p className="font-mono text-sm text-ink-soft">
-                {t.didYouMean}:{' '}
-                {close.map((n, i) => (
-                  <span key={n}>
-                    <button
-                      type="button"
-                      onClick={() => pick(n)}
-                      className="cursor-pointer text-ink underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
-                    >
-                      {n}
-                    </button>
-                    {i < close.length - 1 ? ', ' : ''}
-                  </span>
-                ))}
-              </p>
+            <label className="flex flex-wrap items-baseline gap-x-[0.35em] gap-y-1 font-display text-[clamp(1.7rem,4.6vw,3.25rem)] leading-tight font-[420]">
+              <span>{t.askBefore}</span>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={t.placeholder}
+                aria-label={t.inputLabel}
+                autoCapitalize="words"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                maxLength={24}
+                className="w-[8.2em] max-w-full border-b-[3px] border-ink bg-transparent pb-0.5 text-stamp italic placeholder:text-ink-soft/55 placeholder:not-italic focus:border-stamp focus:outline-none"
+              />
+              <span>{t.askAfter}</span>
+            </label>
+            <p className="mt-4 font-mono text-[13px] leading-relaxed text-ink-soft sm:text-sm">
+              {hasNonLatin(input) ? (
+                <span className="text-stamp">{t.nonLatin}</span>
+              ) : (
+                <>
+                  {t.tryLabel}{' '}
+                  {t.tries.map((n, i) => (
+                    <span key={n}>
+                      <button
+                        type="button"
+                        onClick={() => pick(n)}
+                        className="cursor-pointer underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+                      >
+                        {n}
+                      </button>
+                      {i < t.tries.length - 1 ? ', ' : ''}
+                    </span>
+                  ))}
+                </>
+              )}
+            </p>
+            <p className="mt-1.5 font-mono text-[13px] leading-relaxed sm:text-sm">
+              <button
+                type="button"
+                onClick={() => play(true)}
+                className="cursor-pointer text-ink-soft underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+              >
+                {t.game.invite} →
+              </button>
+            </p>
+          </form>
+
+          <main className="flex-1 pt-8 sm:pt-10" aria-live="polite">
+            {failed ? (
+              <Notice title={t.errorTitle} body={t.errorBody}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void meta.refetch()
+                    void shard.refetch()
+                  }}
+                  className="cursor-pointer border-2 border-ink px-4 py-2 font-mono text-sm hover:bg-ink hover:text-paper"
+                >
+                  {t.retry}
+                </button>
+              </Notice>
+            ) : notFound ? (
+              <Notice
+                title={t.notFoundTitle(name)}
+                body={t.notFoundBody}
+                after={
+                  <div className="-mx-5 sm:-mx-10">
+                    <p className="px-5 pt-10 font-mono text-sm text-ink-soft sm:px-10">{t.notFoundAsk}</p>
+                    <Impression name={name} lang={lang} t={t} unknown />
+                  </div>
+                }
+              >
+                {close.length > 0 && (
+                  <p className="font-mono text-sm text-ink-soft">
+                    {t.didYouMean}:{' '}
+                    {close.map((n, i) => (
+                      <span key={n}>
+                        <button
+                          type="button"
+                          onClick={() => pick(n)}
+                          className="cursor-pointer text-ink underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+                        >
+                          {n}
+                        </button>
+                        {i < close.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </Notice>
+            ) : shown ? (
+              <Result stats={shown} t={t} lang={lang} isExample={isExample} busy={!stats} onPick={pick} />
+            ) : (
+              <p className="px-5 font-mono text-sm text-ink-soft sm:px-10">{t.loading}</p>
             )}
-          </Notice>
-        ) : shown ? (
-          <Result stats={shown} t={t} lang={lang} isExample={isExample} busy={!stats} onPick={pick} />
-        ) : (
-          <p className="px-5 font-mono text-sm text-ink-soft sm:px-10">{t.loading}</p>
-        )}
-      </main>
+            {!failed && <Game t={t} lang={lang} onPick={pick} />}
+          </main>
+        </>
+      )}
 
       <footer className="mt-16 border-t-2 border-ink px-5 py-8 text-ink-soft sm:px-10">
         <h2 className="font-mono text-xs tracking-[0.18em] uppercase">{t.method}</h2>

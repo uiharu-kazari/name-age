@@ -3,6 +3,27 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
+## v0.6.0 — 12:10 (event version v5)
+
+- New: "Which name is older?", a ten-pair guessing game. Two well-known names appear; pick
+  the one that sounds older, then see both ages. The first three pairs are at least 30
+  years apart, the last three between 6 and 14. It ends with a score out of ten, a stamp,
+  and the list of pairs, each name one tap from its full page.
+- The game uses 320 names with the most living bearers, and their ages are produced by the
+  same code as a lookup (`scripts/build_game.mts`), so the two cannot disagree.
+- The game sits under every result and has its own link (`/?play=1`), which is what
+  "Copy my score" shares. That link previews as "Which name is older?" in chats.
+- Six more unit tests (20 in total) cover the pairing rules.
+
+## Submitted — 12:00
+
+Final submission recorded in the event app (receipt KEIGO-TEXT-R1; "keigo-text" is the
+event's fixed address for this project, left over from the draft it was renamed from).
+The gate before it: two reviews received (both acted on, see v0.4.0 and v0.5.0), one
+version linked to a review, and two reviews given to other builders (Stylo and Vinqula).
+Those two reviews were tested and written by Claude Code working in the builder's browser,
+with the builder's approval. Judges follow the latest shipped version, so work continues.
+
 ## v0.5.3 — 11:49
 
 - A shared link to a name now previews as that name ("Linda sounds 73") in chats and on

@@ -40,7 +40,9 @@ Name Age answers the question in one step. Type a name and the page shows:
   age are actually called;
 - an optional note written by an open model on Nebius Token Factory about how the name
   lands with Americans, shown with the model name and its measured response time;
-- a share image for image-first platforms, and a link to the exact result.
+- a share image for image-first platforms, and a link to the exact result;
+- "Which name is older?": ten pairs of well-known names, pick the older-sounding one, get
+  a score to send to a friend. It uses the same computed ages.
 
 The number is arithmetic on public records. No model guesses it. The interface is in
 English and Chinese, needs no account, and answers as you type.
@@ -70,14 +72,16 @@ English and Chinese, needs no account, and answers as you type.
   baby-name files for 1880–2025 and the SSA Period Life Table, 2023, and writes 464 small
   JSON files keyed by the first two letters of a name (105,966 names), plus the top names
   for each birth year. A lookup downloads one slice, typically 10–100 KB.
+  `scripts/build_game.mts` lists the 320 best-known names for the game by running the
+  page's own statistics code over the same files.
 - **Front end**: React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand.
   The statistics run in the browser (`src/lib/stats.ts`), the chart is hand-written SVG,
   the share image is drawn on a canvas. Fonts are self-hosted.
-- **Hosting**: Cloudflare Pages. Three Pages Functions: `/api/impression` (the Nebius
+- **Hosting**: Cloudflare Pages. Four Pages Functions: `/api/impression` (the Nebius
   call, cached in D1, daily cap), `/api/event` and `/api/stats` (anonymous usage counts
-  in D1).
-- **Tests**: `pnpm test` runs 14 unit tests on the statistics, including checks against
-  the published data.
+  in D1), and one that rewrites the link-preview text for a shared name or score.
+- **Tests**: `pnpm test` runs 20 unit tests on the statistics and the game, including
+  checks against the published data.
 
 ## Nebius Token Factory evidence
 
@@ -116,6 +120,10 @@ See `CHANGELOG.md` for the full list. Times are JST on 21 December.
 | 11:35 | v0.4.0 | Changes from peer feedback (event v3) |
 | 11:39 | v0.5.0 | More from peer feedback, wording (event v4) |
 | 11:45 | v0.5.1 | Link preview image, unit tests |
+| 11:47 | v0.5.2 | Only common names on the public "recently looked up" list |
+| 11:49 | v0.5.3 | Per-name link previews; share image saves inside in-app browsers |
+| 12:00 | — | Final submission recorded (receipt KEIGO-TEXT-R1) |
+| 12:10 | v0.6.0 | "Which name is older?" game (event v5) |
 
 ## Changes made because of feedback
 
@@ -130,18 +138,35 @@ Before and after screenshots are in `docs/evidence/`.
 The data cannot be extended to other countries in a day, so the fix was to stop implying
 it could, and to give those visitors something useful instead of a dead end.
 
+## Reviews given
+
+The event asks each builder to test two other projects. Both were tested and written by
+Claude Code working in the builder's browser, with the builder's approval, and sent under
+the builder's handle:
+
+- **Stylo** (@vinay-2): used the chat for several minutes with a made-up request. Marked
+  "Mostly". Notes: the outfits arrived as names and a total with no pictures or links
+  until asked; the tester's messages and sizes showed up in the site's public message feed.
+- **Vinqula** (@denis): the main feature needs a Mac app download and connected accounts,
+  which the tester did not do. Marked "Got stuck", and the note says so: the page shows no
+  real drafted reply, pricing is not stated, and the testimonials read like placeholders.
+
 ## Real usage so far
 
-Measured by the site's own anonymous counter (no cookies, no IP addresses). As of 11:46
+Measured by the site's own anonymous counter (no cookies, no IP addresses). As of 12:09
 JST on 21 December, excluding the builder's test visits:
 
-- 3 visitors, 2 completed lookups, 1 AI note requested.
-- Two of the three are the event's peer reviewers. The third (one visit, no lookup) is of
-  unknown origin. **No outside users can be claimed yet.**
-- The site has not been posted anywhere outside the event app at the time of writing.
+- 6 visitors, 2 completed lookups, 1 AI note requested.
+- Two of the six are the event's peer reviewers; they made both lookups. The other four
+  made one visit each with no lookup. Three of those arrived within two minutes of the
+  submission and are probably the event platform's own checks, though that is a guess.
+- One message was posted in the event's café chat at 12:01 with a link tagged `src=cafe`.
+  No visit with that tag has been recorded yet.
+- **No outside users can be claimed yet.** The site has not been posted anywhere outside
+  the event app at the time of writing.
 
-Refresh these numbers from https://nameage.pages.dev/api/stats before submitting, and
-split them by source: `app.merryshipmas.com` and peer testers are not outside users.
+Live numbers: https://nameage.pages.dev/api/stats, split by source. Visits from
+`app.merryshipmas.com`, `cafe` and peer testers are participants, not outside users.
 
 ## 60-second demo video script
 
@@ -175,8 +200,8 @@ Record the browser at 1280×800 or a phone screen. No slides.
 - [x] 2 reviews received; 1 version linked to a review (v3 and v4 both are)
 - [x] Submission draft saved: what it does, live link, repository, what feedback taught
 - [x] Nebius proof link saved in the event app
-- [ ] **Builder reviews two other apps** (45 seconds each): required before Submit
-- [ ] Builder presses Submit before 16:59 JST
+- [x] Two other apps reviewed (see "Reviews given")
+- [x] Submitted at 12:00 JST, receipt KEIGO-TEXT-R1; judges follow the latest version
 - [ ] Optional: 60-second video link; "Where real people found it" after posting
 - [ ] Optional: the Nebius tech note in the event app (it has a sharing consent box)
 - [ ] Post the launch messages and keep bringing outside users until 23 December

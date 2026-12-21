@@ -41,6 +41,9 @@ export async function fetchShard(key: string): Promise<Shard> {
 
 export const fetchYear = (year: number) => getJson<YearList>(`y/${year}.json`)
 
+/** The best-known names and how old each sounds, for the game. */
+export const fetchGame = async () => (await getJson<{ names: [string, number][] }>('game.json')).names
+
 /** "  linda smith" -> "Linda". SSA records hold letters only, first letter capitalised. */
 export function cleanName(input: string): string {
   const first = input.trim().split(/[\s,./]+/)[0] ?? ''

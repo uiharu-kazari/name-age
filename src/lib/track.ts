@@ -36,7 +36,17 @@ function source(): string {
   }
 }
 
-export type EventType = 'visit' | 'lookup' | 'miss' | 'share' | 'card' | 'impression' | 'fit' | 'pick'
+export type EventType =
+  | 'visit'
+  | 'lookup'
+  | 'miss'
+  | 'share'
+  | 'card'
+  | 'impression'
+  | 'fit'
+  | 'pick'
+  | 'play'
+  | 'score'
 
 export function track(type: EventType, name?: string, lang?: string): void {
   if (local || optedOut) return
