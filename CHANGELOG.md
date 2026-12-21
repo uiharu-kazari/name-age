@@ -3,6 +3,31 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
+## v0.6.3 — 16:01
+
+- A 60-second demo video at https://nameage.pages.dev/demo.mp4, linked from the README. It
+  is a recording of the live site driven by `scripts/record_demo.mjs`; the caption bar and
+  the pointer are drawn by that script, and the AI note in it is a real Nebius response.
+
+## Afternoon log — 15:52 to 16:00
+
+Not code, but part of the record:
+
+- About 15:53: launch post published on X from the builder's account,
+  https://x.com/auracanvas/status/2134905243968364672 (link tagged `src=x`).
+- A third review given, to PromptLens (@yuepengqin, who had asked for one in return).
+  Its tester link opened a GitHub page that stays blank in the review frame; the demo on
+  GitHub Pages was tested with a made-up post. Marked "Mostly": prompt, tools, author and
+  link were extracted correctly, the numbered workflow was not.
+- Replies sent to the three reviewers of Name Age saying what changed, and their notes
+  marked resolved.
+- The X post, the third review and the replies were written by Claude Code working in the
+  builder's browser, after the builder said to go ahead with all of them.
+- After submission the event app no longer offers the fields for a video link, "where
+  real people found it" or the Nebius note, so the video and the X link are recorded here
+  and in the README instead.
+- No Xiaohongshu post: the builder chose to skip it.
+
 ## v0.6.2 — 12:16
 
 - Follow-up to peer note 3: the name field now also answers when its text changes without

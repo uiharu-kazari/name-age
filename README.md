@@ -5,6 +5,12 @@ people who carry it, worked out from 145 years of US birth records.
 
 Live: https://nameage.pages.dev
 
+[![Name Age showing that Jennifer sounds 47](docs/demo-poster.jpg)](https://nameage.pages.dev/demo.mp4)
+
+**[Watch the 60-second demo](https://nameage.pages.dev/demo.mp4)**: a recording of the live
+site, driven by `scripts/record_demo.mjs`. The caption bar and the red pointer are drawn by
+that script; everything else is the site as visitors get it.
+
 Linda sounds 73. Jennifer sounds 47. Liam sounds 9. The answer comes from data, not a
 language model: every lookup reads real birth counts and a real life table.
 

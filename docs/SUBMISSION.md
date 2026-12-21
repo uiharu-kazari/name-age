@@ -126,6 +126,8 @@ See `CHANGELOG.md` for the full list. Times are JST on 21 December.
 | 12:10 | v0.6.0 | "Which name is older?" game |
 | 12:14 | v0.6.1 | Enter fix, go arrow, "Looking up…" state from a third peer note (event v5) |
 | 12:16 | v0.6.2 | The name field answers text that arrives without keystrokes |
+| 15:53 | — | Launch post on X: https://x.com/auracanvas/status/2134905243968364672 |
+| 16:01 | v0.6.3 | 60-second demo video at https://nameage.pages.dev/demo.mp4 |
 
 ## Changes made because of feedback
 
@@ -144,9 +146,9 @@ it could, and to give those visitors something useful instead of a dead end.
 
 ## Reviews given
 
-The event asks each builder to test two other projects. Both were tested and written by
-Claude Code working in the builder's browser, with the builder's approval, and sent under
-the builder's handle:
+The event asks each builder to test two other projects; a third was given in return for
+a review received. All three were tested and written by Claude Code working in the
+builder's browser, with the builder's approval, and sent under the builder's handle:
 
 - **Stylo** (@vinay-2): used the chat for several minutes with a made-up request. Marked
   "Mostly". Notes: the outfits arrived as names and a total with no pictures or links
@@ -154,6 +156,10 @@ the builder's handle:
 - **Vinqula** (@denis): the main feature needs a Mac app download and connected accounts,
   which the tester did not do. Marked "Got stuck", and the note says so: the page shows no
   real drafted reply, pricing is not stated, and the testimonials read like placeholders.
+- **PromptLens** (@yuepengqin): the tester link opened a GitHub page that stays blank in
+  the review frame, so the demo on GitHub Pages was used, with a made-up post. Marked
+  "Mostly": the quoted prompt, five tools, author and link came out right and the card
+  saved; the numbered workflow came out empty and the suggested use was off.
 
 ## Real usage so far
 
@@ -167,15 +173,23 @@ JST on 21 December, excluding the builder's test visits:
   checks; that is a guess.
 - One message was posted in the event's café chat at 12:01 with a link tagged `src=cafe`.
   No visit with that tag has been recorded yet.
-- **No outside users can be claimed yet.** The site has not been posted anywhere outside
-  the event app at the time of writing.
+- A launch post went out on X at about 15:53 with a link tagged `src=x`:
+  https://x.com/auracanvas/status/2134905243968364672. Visits with that tag will show in
+  the live numbers below.
+- **No outside users can be claimed yet** (checked again at 16:00: still 8 visitors and 3
+  lookups, none tagged `x` or `cafe`).
 
 Live numbers: https://nameage.pages.dev/api/stats, split by source. Visits from
 `app.merryshipmas.com`, `cafe` and peer testers are participants, not outside users.
 
-## 60-second demo video script
+## 60-second demo video
 
-Record the browser at 1280×800 or a phone screen. No slides.
+Recorded and published: https://nameage.pages.dev/demo.mp4 (65 seconds, silent, with
+captions). It is a recording of the live site driven by `scripts/record_demo.mjs`. The
+event app stopped offering the video-link field once the project was submitted, so the
+link lives here and in the README.
+
+The script it follows, with the lines a voice-over would say:
 
 | Time | On screen | Say |
 | --- | --- | --- |
@@ -208,6 +222,9 @@ Record the browser at 1280×800 or a phone screen. No slides.
 - [x] Nebius proof link saved in the event app
 - [x] Two other apps reviewed (see "Reviews given")
 - [x] Submitted at 12:00 JST, receipt KEIGO-TEXT-R1; judges follow the latest version
-- [ ] Optional: 60-second video link; "Where real people found it" after posting
-- [ ] Optional: the Nebius tech note in the event app (it has a sharing consent box)
-- [ ] Post the launch messages and keep bringing outside users until 23 December
+- [x] Reviewers answered in the event inbox; all three notes marked resolved
+- [x] 60-second video recorded and linked from the README
+- [x] Launch post on X
+- [ ] Not possible after submission: the event app's video-link, "where real people found
+      it" and Nebius tech-note fields are no longer shown
+- [ ] Keep bringing outside users until 23 December (direct messages, WeChat, Xiaohongshu)
