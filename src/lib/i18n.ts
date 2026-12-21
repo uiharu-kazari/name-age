@@ -11,6 +11,9 @@ export interface Strings {
   placeholder: string
   inputLabel: string
   tryLabel: string
+  tryAnother: string
+  go: string
+  looking: (name: string) => string
   tries: string[]
   example: string
   yearsOld: string
@@ -129,6 +132,9 @@ export const STRINGS: Record<Lang, Strings> = {
     placeholder: 'your name',
     inputLabel: 'A first name',
     tryLabel: 'Try',
+    tryAnother: 'Try another:',
+    go: 'Show how old it sounds',
+    looking: (name) => `Looking up ${name}…`,
     tries: ['Jennifer', 'Kevin', 'Olivia', 'Karen', 'Liam', 'Dorothy'],
     example: 'Example',
     yearsOld: 'years old',
@@ -303,6 +309,9 @@ export const STRINGS: Record<Lang, Strings> = {
     placeholder: '你的英文名',
     inputLabel: '输入一个英文名',
     tryLabel: '试试',
+    tryAnother: '再查一个：',
+    go: '查看这个名字的年龄',
+    looking: (name) => `正在查 ${name}…`,
     tries: ['Cherry', 'Kevin', 'Vivian', 'Jason', 'Coco', 'Dorothy'],
     example: '示例',
     yearsOld: '岁',

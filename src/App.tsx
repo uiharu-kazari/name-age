@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Check, Link2 } from 'lucide-react'
+import { ArrowRight, Check, Link2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Chart } from './components/Chart'
 import { Fit } from './components/Fit'
@@ -150,33 +150,48 @@ export default function App() {
             className="px-5 pt-8 sm:px-10 sm:pt-12"
             onSubmit={(e) => {
               e.preventDefault()
-              setTyped(cleanName(input))
+              // Read the field itself, not our copy of it: autofill, voice typing and scripted
+              // input can fill the field without the keystrokes that keep the copy current.
+              const value = String(new FormData(e.currentTarget).get('name') ?? '')
+              setInput(value)
+              setTyped(cleanName(value))
               ;(document.activeElement as HTMLElement | null)?.blur()
             }}
           >
-            <label className="flex flex-wrap items-baseline gap-x-[0.35em] gap-y-1 font-display text-[clamp(1.7rem,4.6vw,3.25rem)] leading-tight font-[420]">
+            <div className="flex flex-wrap items-baseline gap-x-[0.35em] gap-y-1 font-display text-[clamp(1.7rem,4.6vw,3.25rem)] leading-tight font-[420]">
               <span>{t.askBefore}</span>
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t.placeholder}
-                aria-label={t.inputLabel}
-                autoCapitalize="words"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                maxLength={24}
-                className="w-[8.2em] max-w-full border-b-[3px] border-ink bg-transparent pb-0.5 text-stamp italic placeholder:text-ink-soft/55 placeholder:not-italic focus:border-stamp focus:outline-none"
-              />
+              <span className="relative inline-block max-w-full">
+                <input
+                  name="name"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={t.placeholder}
+                  aria-label={t.inputLabel}
+                  autoCapitalize="words"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  maxLength={24}
+                  className="peer w-[8.2em] max-w-full border-b-[3px] border-ink bg-transparent pr-[1.2em] pb-0.5 text-stamp italic placeholder:text-ink-soft/55 placeholder:not-italic focus:border-stamp focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label={t.go}
+                  title={t.go}
+                  className="absolute right-0 bottom-[0.2em] flex size-[1.1em] cursor-pointer items-center justify-center text-ink hover:text-stamp peer-focus:text-stamp"
+                >
+                  <ArrowRight className="size-[0.62em]" strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </span>
               <span>{t.askAfter}</span>
-            </label>
+            </div>
             <p className="mt-4 font-mono text-[13px] leading-relaxed text-ink-soft sm:text-sm">
               {hasNonLatin(input) ? (
                 <span className="text-stamp">{t.nonLatin}</span>
               ) : (
                 <>
-                  {t.tryLabel}{' '}
+                  {isExample ? t.tryLabel : t.tryAnother}{' '}
                   {t.tries.map((n, i) => (
                     <span key={n}>
                       <button
@@ -203,7 +218,12 @@ export default function App() {
             </p>
           </form>
 
-          <main className="flex-1 pt-8 sm:pt-10" aria-live="polite">
+          <main className="relative flex-1 pt-8 sm:pt-10" aria-live="polite">
+            {!failed && !notFound && !stats && !isExample && (
+              <p className="absolute top-1.5 left-5 animate-late font-mono text-[13px] text-stamp sm:top-2.5 sm:left-10">
+                {t.looking(name)}
+              </p>
+            )}
             {failed ? (
               <Notice title={t.errorTitle} body={t.errorBody}>
                 <button

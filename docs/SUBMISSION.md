@@ -123,17 +123,20 @@ See `CHANGELOG.md` for the full list. Times are JST on 21 December.
 | 11:47 | v0.5.2 | Only common names on the public "recently looked up" list |
 | 11:49 | v0.5.3 | Per-name link previews; share image saves inside in-app browsers |
 | 12:00 | — | Final submission recorded (receipt KEIGO-TEXT-R1) |
-| 12:10 | v0.6.0 | "Which name is older?" game (event v5) |
+| 12:10 | v0.6.0 | "Which name is older?" game |
+| 12:14 | v0.6.1 | Enter fix, go arrow, "Looking up…" state from a third peer note (event v5) |
 
 ## Changes made because of feedback
 
-Two event reviewers tried v2 and left notes. Both led to changes the same morning.
-Before and after screenshots are in `docs/evidence/`.
+Two event reviewers tried v2 and a third tried v4. All three notes led to changes the
+same day. Before and after screenshots are in `docs/evidence/`.
 
 | Note | Change |
 | --- | --- |
 | "I was not sure how exactly you got that particular number" | Every age now states what it is in one line and opens the three steps with that name's own figures (event v3) |
 | "it says I'm rare because I'm not from US, so you should definitely try for names other then US" | "Rare find" became "Rare in the US"; the page says the records cover US births only; rare and missing names link to an open-model note on where the name comes from (event v3 and v4) |
+
+| "typing 'Kevin' + Enter first kept showing Linda … Enter/search needs fixing or a clear submit state. Add that + 'try another' above the fold" | Reproduced with a field filled without keystrokes. Enter now reads the field itself; the field has a visible arrow button; a "Looking up Kevin…" line shows while fetching; the examples row reads "Try another:" after a lookup (event v5) |
 
 The data cannot be extended to other countries in a day, so the fix was to stop implying
 it could, and to give those visitors something useful instead of a dead end.
@@ -191,13 +194,14 @@ Record the browser at 1280×800 or a phone screen. No slides.
 5. The AI note with the model name and response time line.
 6. A share card (`zh-cherry.png` or `en-linda.png`).
 7. Before and after pair for one piece of feedback.
+8. The game: one revealed pair, and the score screen.
 
 ## Final checklist
 
 - [x] Live link works without sign-up, on desktop and phone widths
 - [x] Public repository with the Nebius code and model ID; key not in the repository
 - [x] Event versions v1–v4 published with change notes
-- [x] 2 reviews received; 1 version linked to a review (v3 and v4 both are)
+- [x] 3 reviews received; v3, v4 and v5 are each linked to one
 - [x] Submission draft saved: what it does, live link, repository, what feedback taught
 - [x] Nebius proof link saved in the event app
 - [x] Two other apps reviewed (see "Reviews given")

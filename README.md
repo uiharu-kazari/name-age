@@ -91,7 +91,8 @@ tagged and left out.
 ## Feedback during the event
 
 Peer reviewers' notes, what changed because of them, and before and after screenshots are
-in [CHANGELOG.md](CHANGELOG.md) (v0.4.0 and v0.5.0) and [`docs/evidence/`](docs/evidence).
+in [CHANGELOG.md](CHANGELOG.md) (v0.4.0, v0.5.0 and v0.6.1) and
+[`docs/evidence/`](docs/evidence).
 
 ## Starting point (Merry Shipmas 2026)
 

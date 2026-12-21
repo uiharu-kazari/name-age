@@ -3,7 +3,27 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.6.0 — 12:10 (event version v5)
+## v0.6.1 — 12:14 (event version v5: changes made in response to peer feedback)
+
+A third event reviewer tried v4 and wrote:
+
+3. "Loved the data story: Kevin → 47, median 1977, shareable card. Friction: typing
+   'Kevin' + Enter first kept showing Linda (63) — only the Kevin chip updated it, so
+   Enter/search needs fixing or a clear submit state. Add that + 'try another' above the
+   fold." (The note ends with a request to test their project in return.)
+
+Reproduced: when the field was filled without keystrokes (autofill, voice typing, a
+script) and Enter was pressed, the page kept showing the Linda example, because Enter
+used the page's own copy of the field instead of the field. Changes made in response:
+
+- Enter now reads the field itself, so whatever is in it is looked up.
+- The field has a visible arrow button at its right end, for anyone who expects one.
+- While a name is being fetched, the page says "Looking up Kevin…" instead of only
+  dimming the previous result.
+- After a first lookup, the row of examples reads "Try another:".
+- Before and after screenshots: `docs/evidence/feedback3-*`.
+
+## v0.6.0 — 12:10
 
 - New: "Which name is older?", a ten-pair guessing game. Two well-known names appear; pick
   the one that sounds older, then see both ages. The first three pairs are at least 30
