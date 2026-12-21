@@ -5,7 +5,7 @@ people who carry it, worked out from 145 years of US birth records.
 
 Live: https://nameage.pages.dev
 
-Linda sounds 73. Jennifer sounds 47. Liam sounds 8. The answer comes from data, not a
+Linda sounds 73. Jennifer sounds 47. Liam sounds 9. The answer comes from data, not a
 language model: every lookup reads real birth counts and a real life table.
 
 ## What it does
@@ -14,7 +14,9 @@ language model: every lookup reads real birth counts and a real life table.
 - **Births vs. still alive.** A chart from 1880 to 2025: how many babies received the name
   each year, and how many of them are estimated to be alive today.
 - **A verdict.** Great-grandparent name, Boomer name, Gen X name, Millennial name, Gen Z
-  name, playground name, timeless, comeback or rare find.
+  name, playground name, timeless, comeback or rare in the US.
+- **How did we get that number?** One click opens the three steps with the name's own
+  figures: births counted, how many are estimated to be alive, where the middle falls.
 - **English and Chinese.** Many English learners choose their own English name; this shows
   whether the one they picked sounds like a classmate or like a grandparent.
 - **Does it fit you?** Enter your birth year: see how much older or younger the name sounds
@@ -45,9 +47,12 @@ public records.
 - Code: [`functions/api/impression.ts`](functions/api/impression.ts)
 - Endpoint: `https://api.tokenfactory.nebius.com/v1/chat/completions`
 - Model ID: `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`
-- The server computes the name's statistics itself and sends only those to the model, so
-  visitors cannot inject their own prompt, and only names that exist in the records are
-  ever sent.
+- The server computes the name's statistics itself and sends only those to the model. The
+  one thing a visitor controls is the name, which is cut down to letters only, 15 at most,
+  so there is no room for a prompt of their own.
+- A name that is missing from the US records can still be sent: the model is told the name
+  is not in the records and is asked where it comes from, or to say plainly that it does
+  not recognise it.
 - Each name and language is generated once and stored in Cloudflare D1; new generations
   are capped per day. The app shows the model name and the measured response time next to
   every note, and labels it as AI-written.
@@ -56,17 +61,32 @@ public records.
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand, Lucide. Static site
-on Cloudflare Pages, with three small Pages Functions and a D1 database (`schema.sql`). The data pipeline is one Python script with no dependencies:
+on Cloudflare Pages, with three small Pages Functions and a D1 database (`schema.sql`).
+The data pipeline is one Python script with no dependencies:
 
 ```sh
 python3 -I scripts/build_data.py <folder with yobYYYY.txt files> public/data \
   scripts/source/ssa-period-life-table-2023.json
 pnpm install
 pnpm dev
+pnpm test   # unit tests for the statistics, including checks against the published data
 ```
 
 The names data is split into 464 small files by the first two letters of the name, so a
 lookup downloads only the slice it needs.
+
+## Usage counting
+
+The site counts visits and lookups without cookies, accounts or IP addresses: a random id
+kept in the browser, the event type, the name looked up, the language and where the
+visitor came from. It honours Do Not Track. Totals are public at
+[`/api/stats`](https://nameage.pages.dev/api/stats). The builder's own test visits are
+tagged and left out.
+
+## Feedback during the event
+
+Peer reviewers' notes, what changed because of them, and before and after screenshots are
+in [CHANGELOG.md](CHANGELOG.md) (v0.4.0 and v0.5.0) and [`docs/evidence/`](docs/evidence).
 
 ## Starting point (Merry Shipmas 2026)
 

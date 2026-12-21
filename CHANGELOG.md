@@ -3,14 +3,21 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.5.0 — 11:39 (event version v4)
+## v0.5.1 — 11:47
+
+- Link preview image and tags, so a shared link shows a picture.
+- Unit tests for the statistics (`pnpm test`), including checks against the published data.
+- README corrected: Liam sounds 9, not 8, and the section on what is sent to the model now
+  matches the code.
+
+## v0.5.0 — 11:39 (event version v4, published 11:39)
 
 - For peer note 1 again: a name that is rare in US records now links straight to the open
   model's note on where the name comes from and how Americans are likely to read it.
 - Wording: a typical bearer under 18 is called a girl or boy, not a woman or man.
 - Share image: numbers are no longer split across lines in Chinese text.
 
-## v0.4.0 — 11:35 (event version v3, published 11:41: changes made in response to peer feedback)
+## v0.4.0 — 11:35 (event version v3, published about 11:37: changes made in response to peer feedback)
 
 Two peer reviewers from the event tried v2 at 11:26–11:29 and left these notes:
 
