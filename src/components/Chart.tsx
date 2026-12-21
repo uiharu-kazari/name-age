@@ -82,9 +82,12 @@ export function Chart({ stats, lang, youYear, youLabel }: Props) {
   const medianX = medianYear === null ? 0 : x(idx(medianYear))
   // put the label on the side away from the peak, unless it would run off the edge
   const medianRight = medianX > width - 190 ? false : medianX < 190 ? true : peakX <= medianX
-  const step = small ? 20 : 10
+  const step = small ? 30 : 10
   const ticks: number[] = []
-  for (let year = Math.ceil(stats.first / step) * step; year <= stats.last; year += step) ticks.push(year)
+  for (let year = small ? 1900 : Math.ceil(stats.first / step) * step; year <= stats.last; year += step) {
+    ticks.push(year)
+  }
+  const youShown = youYear != null && youYear >= stats.first && youYear <= stats.last
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -190,22 +193,24 @@ export function Chart({ stats, lang, youYear, youLabel }: Props) {
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
-                <text
-                  x={medianX + (medianRight ? 8 : -8)}
-                  y={top + 36}
-                  textAnchor={medianRight ? 'start' : 'end'}
-                  stroke="var(--color-paper)"
-                  strokeWidth="4"
-                  paintOrder="stroke"
-                  className="fill-ink font-mono text-[11px] sm:text-xs"
-                >
-                  {t.medianMark(medianYear)}
-                </text>
+                {!small && (
+                  <text
+                    x={medianX + (medianRight ? 8 : -8)}
+                    y={top + 36}
+                    textAnchor={medianRight ? 'start' : 'end'}
+                    stroke="var(--color-paper)"
+                    strokeWidth="4"
+                    paintOrder="stroke"
+                    className="fill-ink font-mono text-xs"
+                  >
+                    {t.medianMark(medianYear)}
+                  </text>
+                )}
               </g>
             )}
 
             {/* the visitor */}
-            {youYear != null && youYear >= stats.first && youYear <= stats.last && (
+            {youShown && youYear != null && (
               <g>
                 <line
                   x1={x(idx(youYear))}
@@ -215,17 +220,19 @@ export function Chart({ stats, lang, youYear, youLabel }: Props) {
                   stroke="var(--color-stamp)"
                   strokeWidth="2"
                 />
-                <text
-                  x={x(idx(youYear)) + (x(idx(youYear)) < width - 120 ? 8 : -8)}
-                  y={top + 62}
-                  textAnchor={x(idx(youYear)) < width - 120 ? 'start' : 'end'}
-                  stroke="var(--color-paper)"
-                  strokeWidth="4"
-                  paintOrder="stroke"
-                  className="fill-stamp font-mono text-[11px] font-medium sm:text-xs"
-                >
-                  {youLabel}
-                </text>
+                {!small && (
+                  <text
+                    x={x(idx(youYear)) + (x(idx(youYear)) < width - 120 ? 8 : -8)}
+                    y={top + 62}
+                    textAnchor={x(idx(youYear)) < width - 120 ? 'start' : 'end'}
+                    stroke="var(--color-paper)"
+                    strokeWidth="4"
+                    paintOrder="stroke"
+                    className="fill-stamp font-mono text-xs font-medium"
+                  >
+                    {youLabel}
+                  </text>
+                )}
               </g>
             )}
 
@@ -236,6 +243,23 @@ export function Chart({ stats, lang, youYear, youLabel }: Props) {
         )}
         {width === 0 && <div style={{ height }} />}
       </div>
+
+      {small && width > 0 && (medianYear !== null || youShown) && (
+        <p className="flex flex-wrap gap-x-5 gap-y-1 px-5 pt-3 font-mono text-[11px] text-ink-soft">
+          {medianYear !== null && (
+            <span className="flex items-center gap-2">
+              <span className="inline-block h-3.5 border-l-2 border-dashed border-ink" />
+              {t.medianMark(medianYear)}
+            </span>
+          )}
+          {youShown && (
+            <span className="flex items-center gap-2 text-stamp">
+              <span className="inline-block h-3.5 border-l-2 border-stamp" />
+              {youLabel}
+            </span>
+          )}
+        </p>
+      )}
     </figure>
   )
 }

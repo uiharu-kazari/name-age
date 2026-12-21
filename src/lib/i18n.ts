@@ -82,6 +82,7 @@ export interface Strings {
     unknown: string
     failed: string
   }
+  card: { make: string; title: string; hint: string; download: string; shareNative: string; close: string; failed: string }
   recent: string
   counted: (lookups: string, visitors: string) => string
   privacy: string
@@ -202,6 +203,15 @@ export const STRINGS: Record<Lang, Strings> = {
       unknown: 'The model only writes about names that are in the records.',
       failed: 'The model didn’t answer. The rest of the page is unaffected.',
     },
+    card: {
+      make: 'Save as an image',
+      title: 'Your name card',
+      hint: 'On a phone, press and hold the image to save it.',
+      download: 'Download',
+      shareNative: 'Share',
+      close: 'Close',
+      failed: 'The image could not be made on this device.',
+    },
     recent: 'Recently looked up',
     counted: (lookups, visitors) => `${lookups} lookups by ${visitors} visitors so far`,
     privacy: 'Usage is counted anonymously: no cookies, no accounts, no IP addresses stored.',
@@ -315,6 +325,15 @@ export const STRINGS: Record<Lang, Strings> = {
       limit: '今天的 AI 点评额度已用完，页面其他功能不受影响。',
       unknown: '模型只点评记录里存在的名字。',
       failed: '模型没有回应，页面其他功能不受影响。',
+    },
+    card: {
+      make: '生成分享图',
+      title: '你的名字卡片',
+      hint: '在手机上长按图片即可保存。',
+      download: '下载图片',
+      shareNative: '分享',
+      close: '关闭',
+      failed: '这台设备暂时无法生成图片。',
     },
     recent: '大家刚刚查过',
     counted: (lookups, visitors) => `目前已有 ${visitors} 位访客查询了 ${lookups} 次`,

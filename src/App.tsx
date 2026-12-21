@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Chart } from './components/Chart'
 import { Fit } from './components/Fit'
 import { Impression } from './components/Impression'
+import { ShareCard } from './components/ShareCard'
 import { cleanName, fetchMeta, fetchShard, hasNonLatin, shardKey } from './lib/data'
 import { STRINGS, type Lang, type Strings, type Who } from './lib/i18n'
 import { computeStats, suggest, type NameStats } from './lib/stats'
@@ -384,14 +385,17 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
           ))}
         </dl>
 
-        <button
-          type="button"
-          onClick={share}
-          className="mt-9 inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink px-5 py-3 font-mono text-sm transition-colors hover:bg-ink hover:text-paper"
-        >
-          {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
-          {copied ? t.copied : t.share}
-        </button>
+        <div className="mt-9 flex flex-wrap items-center gap-3">
+          <ShareCard stats={stats} t={t} lang={lang} />
+          <button
+            type="button"
+            onClick={share}
+            className="inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink px-5 py-3 font-mono text-sm transition-colors hover:bg-ink hover:text-paper"
+          >
+            {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
+            {copied ? t.copied : t.share}
+          </button>
+        </div>
       </section>
 
       <Impression name={stats.name} lang={lang} t={t} />

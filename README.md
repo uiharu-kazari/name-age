@@ -17,11 +17,11 @@ language model: every lookup reads real birth counts and a real life table.
   name, playground name, timeless, comeback or rare find.
 - **English and Chinese.** Many English learners choose their own English name; this shows
   whether the one they picked sounds like a classmate or like a grandparent.
-
 - **Does it fit you?** Enter your birth year: see how much older or younger the name sounds
   than you, and which names Americans your age actually have.
 - **How it lands (optional AI note).** An open model on Nebius Token Factory describes how
   the name lands with Americans today. See "Where the open model is used" below.
+- **Save as an image.** A share card drawn in the browser, for image-first platforms.
 
 ## How the number is made
 
