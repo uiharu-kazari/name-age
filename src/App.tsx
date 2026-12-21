@@ -403,6 +403,14 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
           <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">
             {stats.kind === 'rare' ? t.rareNote(fmt.format(stats.totalBorn)) : t.kindNote[stats.kind]}
           </p>
+          {stats.kind === 'rare' && (
+            <a
+              href="#ai-note"
+              className="mt-3 inline-block font-mono text-[13px] text-ink underline decoration-stamp decoration-2 underline-offset-4 hover:text-stamp"
+            >
+              {t.imp.askOrigin(stats.name)} ↓
+            </a>
+          )}
         </div>
       </section>
 
@@ -443,7 +451,7 @@ function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
         </div>
       </section>
 
-      <Impression name={stats.name} lang={lang} t={t} />
+      <Impression name={stats.name} lang={lang} t={t} origin={stats.kind === 'rare'} />
     </div>
   )
 }

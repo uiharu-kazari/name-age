@@ -3,7 +3,14 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.4.0 — 11:38 (event version v3: changes made in response to peer feedback)
+## v0.5.0 — 11:39 (event version v4)
+
+- For peer note 1 again: a name that is rare in US records now links straight to the open
+  model's note on where the name comes from and how Americans are likely to read it.
+- Wording: a typical bearer under 18 is called a girl or boy, not a woman or man.
+- Share image: numbers are no longer split across lines in Chinese text.
+
+## v0.4.0 — 11:35 (event version v3, published 11:41: changes made in response to peer feedback)
 
 Two peer reviewers from the event tried v2 at 11:26–11:29 and left these notes:
 

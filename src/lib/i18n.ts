@@ -113,7 +113,7 @@ export const STRINGS: Record<Lang, Strings> = {
     typicalAge: (name) => `typical age of a living ${name}`,
     persona: (name, age, who, usBorn) =>
       `The typical ${usBorn ? 'US-born' : 'living'} ${name} is ${/^8|^11|^18/.test(String(age)) ? 'an' : 'a'} ${age}-year-old ${
-        who === 'person' ? 'American' : who
+        who === 'person' ? 'American' : age < 18 ? (who === 'woman' ? 'girl' : 'boy') : who
       }.`,
     spread: (young, old) => `Half of them are between ${young} and ${old}.`,
     kind: {
@@ -254,7 +254,9 @@ export const STRINGS: Record<Lang, Strings> = {
     yearsOld: '岁',
     typicalAge: (name) => `在世的 ${name} 的典型年龄`,
     persona: (name, age, who, usBorn) =>
-      `${usBorn ? '在美国出生的' : '现在美国最典型的'} ${name}${usBorn ? ' 里，最典型的' : '，'}是一位 ${age} 岁的${who === 'woman' ? '女士' : who === 'man' ? '男士' : '美国人'}。`,
+      `${usBorn ? '在美国出生的' : '现在美国最典型的'} ${name}${usBorn ? ' 里，最典型的' : '，'}是一${age < 18 ? '个' : '位'} ${age} 岁的${
+        who === 'person' ? '美国人' : age < 18 ? (who === 'woman' ? '女孩' : '男孩') : who === 'woman' ? '女士' : '男士'
+      }。`,
     spread: (young, old) => `其中一半人的年龄在 ${young} 到 ${old} 岁之间。`,
     kind: {
       extinct: '已经绝版',

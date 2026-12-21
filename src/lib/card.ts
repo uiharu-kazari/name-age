@@ -13,8 +13,11 @@ const MONO = '"IBM Plex Mono", Menlo, "PingFang SC", "Microsoft YaHei", monospac
 const SITE = 'nameage.pages.dev'
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  // break between words for Latin text and between characters for Chinese
-  const units = /[\u4e00-\u9fff]/.test(text) ? Array.from(text) : text.split(/(?<=\s)/)
+  // break between words for Latin text and between characters for Chinese,
+  // keeping Latin words and numbers whole inside Chinese sentences
+  const units = /[\u4e00-\u9fff]/.test(text)
+    ? (text.match(/[A-Za-z0-9'’-]+\s?|\s+|[^\s]/gu) ?? [])
+    : text.split(/(?<=\s)/)
   const lines: string[] = []
   let line = ''
   for (const unit of units) {
@@ -116,7 +119,7 @@ export async function renderCard(stats: NameStats, t: Strings, lang: Lang): Prom
     const who: Who = stats.femaleShare >= 0.9 ? 'woman' : stats.femaleShare <= 0.1 ? 'man' : 'person'
     ctx.fillStyle = INK
     ctx.font = `440 50px ${SERIF}`
-    wrap(ctx, t.persona(stats.name, stats.medianAge, who), W - 152)
+    wrap(ctx, t.persona(stats.name, stats.medianAge, who, stats.kind === 'rare'), W - 152)
       .slice(0, 3)
       .forEach((line, i) => ctx.fillText(line, 76, 770 + i * 66))
   }

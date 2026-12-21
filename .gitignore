@@ -29,3 +29,6 @@ dist-ssr
 .env
 .env.*
 .wrangler
+
+# launch drafts and exported images for the builder (not part of the product)
+launch/
