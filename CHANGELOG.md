@@ -3,7 +3,7 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.6.3 — 16:01
+## v0.6.3 — 16:01 (event version v6, published 16:02)
 
 - A 60-second demo video at https://nameage.pages.dev/demo.mp4, linked from the README. It
   is a recording of the live site driven by `scripts/record_demo.mjs`; the caption bar and
@@ -24,8 +24,8 @@ Not code, but part of the record:
 - The X post, the third review and the replies were written by Claude Code working in the
   builder's browser, after the builder said to go ahead with all of them.
 - After submission the event app no longer offers the fields for a video link, "where
-  real people found it" or the Nebius note, so the video and the X link are recorded here
-  and in the README instead.
+  real people found it" or the Nebius note, so the video link went into the note of event
+  version v6, and the X link is recorded here and in docs/SUBMISSION.md.
 - No Xiaohongshu post: the builder chose to skip it.
 
 ## v0.6.2 — 12:16

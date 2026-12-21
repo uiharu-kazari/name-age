@@ -127,7 +127,7 @@ See `CHANGELOG.md` for the full list. Times are JST on 21 December.
 | 12:14 | v0.6.1 | Enter fix, go arrow, "Looking up…" state from a third peer note (event v5) |
 | 12:16 | v0.6.2 | The name field answers text that arrives without keystrokes |
 | 15:53 | — | Launch post on X: https://x.com/auracanvas/status/2134905243968364672 |
-| 16:01 | v0.6.3 | 60-second demo video at https://nameage.pages.dev/demo.mp4 |
+| 16:01 | v0.6.3 | 60-second demo video at https://nameage.pages.dev/demo.mp4 (event v6, 16:02, the version judges open) |
 
 ## Changes made because of feedback
 
@@ -187,7 +187,7 @@ Live numbers: https://nameage.pages.dev/api/stats, split by source. Visits from
 Recorded and published: https://nameage.pages.dev/demo.mp4 (65 seconds, silent, with
 captions). It is a recording of the live site driven by `scripts/record_demo.mjs`. The
 event app stopped offering the video-link field once the project was submitted, so the
-link lives here and in the README.
+link lives here, in the README, and in the change note of event version v6.
 
 The script it follows, with the lines a voice-over would say:
 
