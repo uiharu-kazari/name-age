@@ -3,7 +3,14 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.5.1 — 11:47
+## v0.5.2 — 11:47
+
+- Privacy: the public "recently looked up" list now shows only names given to at least
+  5,000 US babies, so an unusual name can never point at the person who typed it. The
+  page says so.
+- Added `docs/SUBMISSION.md` (pitch, architecture, evidence, demo script, checklist).
+
+## v0.5.1 — 11:45
 
 - Link preview image and tags, so a shared link shows a picture.
 - Unit tests for the statistics (`pnpm test`), including checks against the published data.

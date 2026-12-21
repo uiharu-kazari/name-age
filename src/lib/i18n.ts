@@ -240,7 +240,7 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     recent: 'Recently looked up',
     counted: (lookups, visitors) => `${lookups} lookups by ${visitors} visitors so far`,
-    privacy: 'Usage is counted anonymously: no cookies, no accounts, no IP addresses stored.',
+    privacy: 'Usage is counted anonymously: no cookies, no accounts, no IP addresses stored. Only common names are ever listed as recently looked up.',
   },
   zh: {
     tagline: '每个英文名都有年龄。数字来自美国 145 年的出生记录，不是 AI 猜的。',
@@ -381,7 +381,7 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     recent: '大家刚刚查过',
     counted: (lookups, visitors) => `目前已有 ${visitors} 位访客查询了 ${lookups} 次`,
-    privacy: '使用情况为匿名统计：不使用 cookie，不需要账号，不保存 IP 地址。',
+    privacy: '使用情况为匿名统计：不使用 cookie，不需要账号，不保存 IP 地址。“大家刚刚查过”里只会出现常见的名字。',
   },
 }
 

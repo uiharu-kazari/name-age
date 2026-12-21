@@ -1,6 +1,9 @@
 // GET /api/stats — public, aggregated usage numbers and the most recent names
-// looked up. Only counts; no visitor ids leave the database.
+// looked up. Only counts; no visitor ids leave the database, and only common
+// names are listed, so an unusual name can never point at a visitor.
 // Visits tagged ?src=selftest are the builder's own test runs and are left out.
+import { COMMON } from '../_common'
+
 interface Env {
   DB: {
     prepare(sql: string): {
@@ -28,14 +31,17 @@ export const onRequestGet = async ({ env }: { env: Env }) => {
     env.DB.prepare(
       `SELECT name, MAX(id) AS latest FROM events
        WHERE type = 'lookup' AND name IS NOT NULL AND src != 'selftest'
-       GROUP BY name ORDER BY latest DESC LIMIT 14`,
+       GROUP BY name ORDER BY latest DESC LIMIT 80`,
     ).all<{ name: string }>(),
   ])
   return new Response(
     JSON.stringify({
       ...(totals ?? { lookups: 0, visitors: 0, active: 0, names: 0 }),
       sources: sources.results,
-      recent: recent.results.map((r) => r.name),
+      recent: recent.results
+        .map((r) => r.name)
+        .filter((name) => COMMON.has(name))
+        .slice(0, 14),
     }),
     { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15' } },
   )

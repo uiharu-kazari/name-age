@@ -1,0 +1,182 @@
+# Name Age: submission package
+
+Merry Shipmas 2026 · Open Build + Nebius power-up · builder @kazari
+
+- Live: https://nameage.pages.dev
+- Code: https://github.com/uiharu-kazari/name-age
+- Usage counter (public): https://nameage.pages.dev/api/stats
+
+## Pitch
+
+**Type a first name. See how old it sounds.**
+
+One sentence: Name Age tells you the typical age of the living Americans who share a
+first name, worked out from 145 years of birth records, so anyone choosing or carrying an
+English name can see which generation it belongs to.
+
+## Short description (140 characters, as entered in the event app)
+
+Type any first name and see how old it sounds, from 145 years of US birth records. For
+the curious and English learners picking a name.
+
+## Long description
+
+Every first name carries an age. Linda sounds 73. Jennifer sounds 47. Liam sounds 9.
+People born in the US pick this up without thinking; everyone else has to guess. Millions
+of English learners choose their own English name, often from a textbook or a teacher's
+list, and have no way to know that Cherry reads as a grandmother or that Kevin is
+somebody's dad.
+
+Name Age answers the question in one step. Type a name and the page shows:
+
+- the middle age of the estimated living people with that name, as one large number;
+- a stamp with the generation it belongs to (Boomer name, Gen X name, playground name,
+  comeback, rare in the US and so on);
+- a chart from 1880 to 2025 of babies given the name each year against how many of them
+  are estimated to be alive now;
+- "How did we get 73?", which opens the three steps with that name's own figures;
+- "Does it fit you?": enter your birth year and see how many years older or younger the
+  name sounds than you, where it ranked the year you were born, and what Americans your
+  age are actually called;
+- an optional note written by an open model on Nebius Token Factory about how the name
+  lands with Americans, shown with the model name and its measured response time;
+- a share image for image-first platforms, and a link to the exact result.
+
+The number is arithmetic on public records. No model guesses it. The interface is in
+English and Chinese, needs no account, and answers as you type.
+
+## Who it is for, and the problem
+
+- **English learners choosing or carrying an English name**, especially Chinese speakers,
+  for whom picking an English name is routine. They cannot hear how dated a name sounds.
+- **Curious native speakers** who want to see their own name's generation and send the
+  result to a friend or a parent.
+- Also useful to expecting parents and writers naming characters.
+
+## What makes it different
+
+- The answer is computed, and the page shows the working. Baby-name sites show
+  popularity; they do not tell you how old the people with the name are today, which
+  needs the life table as well as the birth counts.
+- It says what it does not know: US births only, small-sample warnings, "rare in the US"
+  instead of "rare", and a plain "no record" for names outside the data.
+- AI is used for one optional thing it is suited to (connotations), is labelled, and
+  never produces a number.
+- It has its own look: a birth-registry ledger with a rubber stamp, not a dashboard.
+
+## Technical architecture
+
+- **Data pipeline** (`scripts/build_data.py`, no dependencies): reads the SSA national
+  baby-name files for 1880–2025 and the SSA Period Life Table, 2023, and writes 464 small
+  JSON files keyed by the first two letters of a name (105,966 names), plus the top names
+  for each birth year. A lookup downloads one slice, typically 10–100 KB.
+- **Front end**: React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand.
+  The statistics run in the browser (`src/lib/stats.ts`), the chart is hand-written SVG,
+  the share image is drawn on a canvas. Fonts are self-hosted.
+- **Hosting**: Cloudflare Pages. Three Pages Functions: `/api/impression` (the Nebius
+  call, cached in D1, daily cap), `/api/event` and `/api/stats` (anonymous usage counts
+  in D1).
+- **Tests**: `pnpm test` runs 14 unit tests on the statistics, including checks against
+  the published data.
+
+## Nebius Token Factory evidence
+
+- Code: `functions/api/impression.ts`
+  (https://github.com/uiharu-kazari/name-age/blob/main/functions/api/impression.ts)
+- Endpoint `https://api.tokenfactory.nebius.com/v1/chat/completions`, model
+  `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`.
+- Real request, visible to anyone: open a name, press "Ask an open model how … lands with
+  Americans". The page shows the model name and the response time measured on the server
+  (1.4–1.9 s for the first answer in our runs; later visitors get the stored answer and
+  the page says so).
+- The API key is a Cloudflare Pages secret and is not in the repository.
+- What got in the way: reasoning models returned empty content at a low `max_tokens`
+  because the budget was spent on reasoning. Fixed by raising the limit and setting
+  `reasoning_effort: "low"`.
+
+## Starting point
+
+Started from an empty folder on 21 December 2026 at 10:35 JST, about six and a half hours
+before the deadline. No earlier code, design or data work went into it. The event project
+record was an earlier draft entry for a different idea ("Keigo Text"); it was renamed, and
+nothing from that idea is used here.
+Claude Code (Claude Fable 5.2) wrote the code under the builder's direction.
+
+## What was built, in order
+
+See `CHANGELOG.md` for the full list. Times are JST on 21 December.
+
+| Time | Version | What |
+| --- | --- | --- |
+| 10:35 | — | Empty folder |
+| 11:03 | v0.1.0 | Data pipeline, lookup, chart, verdict, English and Chinese, deployed |
+| 11:19 | v0.1.1 | Focus and chart label fixes (event v1) |
+| 11:27 | v0.2.0 | "Does it fit you?", Nebius AI note, anonymous counter (event v2) |
+| 11:31 | v0.3.0 | Share image, phone chart fixes |
+| 11:35 | v0.4.0 | Changes from peer feedback (event v3) |
+| 11:39 | v0.5.0 | More from peer feedback, wording (event v4) |
+| 11:45 | v0.5.1 | Link preview image, unit tests |
+
+## Changes made because of feedback
+
+Two event reviewers tried v2 and left notes. Both led to changes the same morning.
+Before and after screenshots are in `docs/evidence/`.
+
+| Note | Change |
+| --- | --- |
+| "I was not sure how exactly you got that particular number" | Every age now states what it is in one line and opens the three steps with that name's own figures (event v3) |
+| "it says I'm rare because I'm not from US, so you should definitely try for names other then US" | "Rare find" became "Rare in the US"; the page says the records cover US births only; rare and missing names link to an open-model note on where the name comes from (event v3 and v4) |
+
+The data cannot be extended to other countries in a day, so the fix was to stop implying
+it could, and to give those visitors something useful instead of a dead end.
+
+## Real usage so far
+
+Measured by the site's own anonymous counter (no cookies, no IP addresses). As of 11:46
+JST on 21 December, excluding the builder's test visits:
+
+- 3 visitors, 2 completed lookups, 1 AI note requested.
+- Two of the three are the event's peer reviewers. The third (one visit, no lookup) is of
+  unknown origin. **No outside users can be claimed yet.**
+- The site has not been posted anywhere outside the event app at the time of writing.
+
+Refresh these numbers from https://nameage.pages.dev/api/stats before submitting, and
+split them by source: `app.merryshipmas.com` and peer testers are not outside users.
+
+## 60-second demo video script
+
+Record the browser at 1280×800 or a phone screen. No slides.
+
+| Time | On screen | Say |
+| --- | --- | --- |
+| 0:00–0:06 | Home page, cursor in the name field | "Every first name has an age. If you didn't grow up in the US, you can't hear it." |
+| 0:06–0:16 | Type "Linda". The 73 counts up, the stamp lands, the chart draws | "Linda sounds 73. That's the middle age of the Lindas alive today, from 145 years of birth records." |
+| 0:16–0:24 | Click "How did we get 73?" | "It isn't an AI guess. Here are the births, the people still alive, and the middle." |
+| 0:24–0:34 | Type "Cherry" with the Chinese interface, then "Coco" | "English learners pick names like Cherry, which reads as a grandmother, and Coco, who is 13." |
+| 0:34–0:44 | Enter a birth year in "Does it fit you?", scroll the list of names | "Put in your birth year to see how far off your name is, and what people your age are called." |
+| 0:44–0:52 | Press the AI note button; point at the model name and seconds | "One optional note comes from an open model on Nebius, with the model and response time shown." |
+| 0:52–1:00 | "Save as an image", the card appears | "Save a card, send it to a friend. Built today, from an empty folder. nameage.pages.dev." |
+
+## Recommended screenshots
+
+1. Desktop, "Linda": the 73, the stamp and the full chart in one frame.
+2. Desktop, "Denis" with "How did we get 59?" open (`docs/evidence/feedback2-after…`).
+3. Phone width, Chinese interface, "Cherry".
+4. "Does it fit you?" with a birth year and the list of names.
+5. The AI note with the model name and response time line.
+6. A share card (`zh-cherry.png` or `en-linda.png`).
+7. Before and after pair for one piece of feedback.
+
+## Final checklist
+
+- [x] Live link works without sign-up, on desktop and phone widths
+- [x] Public repository with the Nebius code and model ID; key not in the repository
+- [x] Event versions v1–v4 published with change notes
+- [x] 2 reviews received; 1 version linked to a review (v3 and v4 both are)
+- [x] Submission draft saved: what it does, live link, repository, what feedback taught
+- [x] Nebius proof link saved in the event app
+- [ ] **Builder reviews two other apps** (45 seconds each): required before Submit
+- [ ] Builder presses Submit before 16:59 JST
+- [ ] Optional: 60-second video link; "Where real people found it" after posting
+- [ ] Optional: the Nebius tech note in the event app (it has a sharing consent box)
+- [ ] Post the launch messages and keep bringing outside users until 23 December
