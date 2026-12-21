@@ -1,0 +1,9 @@
+# Cloudflare Pages: static Vite build in ./dist, API routes in ./functions
+name = "nameage"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nameage"
+database_id = "443c96ab-0c74-4044-8e68-32ddd0055530"

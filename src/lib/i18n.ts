@@ -52,11 +52,44 @@ export interface Strings {
   method: string
   methodBody: (first: number, last: number, life: string) => string
   builtFor: string
+  smallSample: (people: string) => string
+  youMark: (year: number) => string
+  fit: {
+    title: string
+    askBefore: string
+    askAfter: string
+    yearLabel: string
+    range: (first: number, last: number) => string
+    match: (name: string, their: number, yours: number) => string
+    older: (name: string, their: number, yours: number, gap: number) => string
+    younger: (name: string, their: number, yours: number, gap: number) => string
+    noAge: (name: string) => string
+    ranked: (name: string, year: number, rank: number, sex: Sex) => string
+    unranked: (name: string, year: number, sex: Sex) => string
+    classmates: (year: number) => string
+    sameLetter: (letter: string, year: number) => string
+    girls: string
+    boys: string
+    legend: string
+  }
+  imp: {
+    title: string
+    ask: (name: string) => string
+    loading: string
+    meta: (model: string, seconds: string, cached: boolean) => string
+    caveat: string
+    limit: string
+    unknown: string
+    failed: string
+  }
+  recent: string
+  counted: (lookups: string, visitors: string) => string
+  privacy: string
 }
 
 export const STRINGS: Record<Lang, Strings> = {
   en: {
-    tagline: 'Every first name has an age. We worked it out from 145 years of US birth records.',
+    tagline: 'Every first name has an age. We computed it from 145 years of US birth records, not an AI guess.',
     askBefore: 'How old does',
     askAfter: 'sound?',
     placeholder: 'your name',
@@ -132,9 +165,49 @@ export const STRINGS: Record<Lang, Strings> = {
     methodBody: (first, last, life) =>
       `Births come from US Social Security Administration records, ${first}–${last}, which list a name for any year in which at least five babies received it. The number still alive is an estimate: each year’s births multiplied by the chance of surviving to today (${life}). It covers people born in the US only and ignores migration, so read it as a well-grounded estimate, not a census.`,
     builtFor: 'Built for Merry Shipmas 2026.',
+    smallSample: (people) => `Small sample: about ${people} living people, so treat the age as rough.`,
+    youMark: (year) => `you, ${year}`,
+    fit: {
+      title: 'Does it fit you?',
+      askBefore: 'I was born in',
+      askAfter: '.',
+      yearLabel: 'Your birth year',
+      range: (first, last) => `The records cover ${first} to ${last}.`,
+      match: (name, their, yours) =>
+        `You are about ${yours}; the typical ${name} is ${their}. Same generation: the name fits you.`,
+      older: (name, their, yours, gap) =>
+        `You are about ${yours}; the typical ${name} is ${their}. The name sounds ${gap} years older than you.`,
+      younger: (name, their, yours, gap) =>
+        `You are about ${yours}; the typical ${name} is ${their}. The name sounds ${gap} years younger than you.`,
+      noAge: (name) => `There are too few living people named ${name} to compare.`,
+      ranked: (name, year, rank, sex) =>
+        `Among ${sex === 'F' ? 'girls' : 'boys'} born in ${year}, ${name} ranked #${rank}.`,
+      unranked: (name, year, sex) =>
+        `Among ${sex === 'F' ? 'girls' : 'boys'} born in ${year}, ${name} was outside the top 300.`,
+      classmates: (year) => `What Americans born in ${year} are actually called`,
+      sameLetter: (letter, year) => `Starting with ${letter}, and common for ${year} babies`,
+      girls: 'Girls',
+      boys: 'Boys',
+      legend: 'The small number is how old each name sounds today. Tap a name to look it up.',
+    },
+    imp: {
+      title: 'How it lands · optional AI note',
+      ask: (name) => `Ask an open model how “${name}” lands with Americans`,
+      loading: 'Asking the model…',
+      meta: (model, seconds, cached) =>
+        `${model} on Nebius Token Factory · ${cached ? `first answered in ${seconds} s, saved since` : `answered in ${seconds} s`}`,
+      caveat:
+        'This note is written by an AI model from the statistics above and can be wrong. Every number on this page is computed from records, not by AI.',
+      limit: 'Today’s AI notes are used up. Everything else on the page still works.',
+      unknown: 'The model only writes about names that are in the records.',
+      failed: 'The model didn’t answer. The rest of the page is unaffected.',
+    },
+    recent: 'Recently looked up',
+    counted: (lookups, visitors) => `${lookups} lookups by ${visitors} visitors so far`,
+    privacy: 'Usage is counted anonymously: no cookies, no accounts, no IP addresses stored.',
   },
   zh: {
-    tagline: '每个英文名都有年龄。我们用美国 145 年的出生记录把它算了出来。',
+    tagline: '每个英文名都有年龄。数字来自美国 145 年的出生记录，不是 AI 猜的。',
     askBefore: '英文名',
     askAfter: '听起来几岁？',
     placeholder: '你的英文名',
@@ -207,6 +280,45 @@ export const STRINGS: Record<Lang, Strings> = {
     methodBody: (first, last, life) =>
       `出生人数来自美国社会保障局（SSA）${first}–${last} 年的记录：某一年至少有 5 个新生儿取了某个名字，这个名字才会被收录。“如今在世”是估算值：用每年的出生人数乘以活到今天的概率（${life}）。它只统计在美国出生的人，也没有考虑移民，所以请把它当作有依据的估算，而不是人口普查。`,
     builtFor: '为 Merry Shipmas 2026 而作。',
+    smallSample: (people) => `样本很小：在世的只有大约 ${people} 人，年龄仅供参考。`,
+    youMark: (year) => `你，${year}`,
+    fit: {
+      title: '这个名字适合你吗？',
+      askBefore: '我出生于',
+      askAfter: '年。',
+      yearLabel: '你的出生年份',
+      range: (first, last) => `记录只覆盖 ${first} 到 ${last} 年。`,
+      match: (name, their, yours) =>
+        `你大约 ${yours} 岁，典型的 ${name} 是 ${their} 岁。你们是同一代人，这个名字很适合你。`,
+      older: (name, their, yours, gap) =>
+        `你大约 ${yours} 岁，典型的 ${name} 是 ${their} 岁。这个名字听起来比你大 ${gap} 岁。`,
+      younger: (name, their, yours, gap) =>
+        `你大约 ${yours} 岁，典型的 ${name} 是 ${their} 岁。这个名字听起来比你小 ${gap} 岁。`,
+      noAge: (name) => `在世的 ${name} 太少，没法比较。`,
+      ranked: (name, year, rank, sex) =>
+        `在 ${year} 年出生的美国${sex === 'F' ? '女孩' : '男孩'}里，${name} 排第 ${rank} 名。`,
+      unranked: (name, year, sex) =>
+        `在 ${year} 年出生的美国${sex === 'F' ? '女孩' : '男孩'}里，${name} 排在 300 名以外。`,
+      classmates: (year) => `${year} 年出生的美国同龄人，真正在用的名字`,
+      sameLetter: (letter, year) => `以 ${letter} 开头、${year} 年也很常见的名字`,
+      girls: '女孩',
+      boys: '男孩',
+      legend: '名字旁的小数字是它如今听起来的年龄。点一下名字可以查看详情。',
+    },
+    imp: {
+      title: '母语者听感 · 可选的 AI 点评',
+      ask: (name) => `让开源模型说说美国人听到“${name}”的感觉`,
+      loading: '正在询问模型…',
+      meta: (model, seconds, cached) =>
+        `${model}，运行于 Nebius Token Factory · ${cached ? `首次回答用时 ${seconds} 秒，已保存` : `回答用时 ${seconds} 秒`}`,
+      caveat: '这段点评由 AI 模型根据上面的统计数据撰写，可能有误。本页所有数字都来自真实记录的计算，不是 AI 生成的。',
+      limit: '今天的 AI 点评额度已用完，页面其他功能不受影响。',
+      unknown: '模型只点评记录里存在的名字。',
+      failed: '模型没有回应，页面其他功能不受影响。',
+    },
+    recent: '大家刚刚查过',
+    counted: (lookups, visitors) => `目前已有 ${visitors} 位访客查询了 ${lookups} 次`,
+    privacy: '使用情况为匿名统计：不使用 cookie，不需要账号，不保存 IP 地址。',
   },
 }
 

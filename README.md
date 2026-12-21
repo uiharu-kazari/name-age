@@ -18,6 +18,11 @@ language model: every lookup reads real birth counts and a real life table.
 - **English and Chinese.** Many English learners choose their own English name; this shows
   whether the one they picked sounds like a classmate or like a grandparent.
 
+- **Does it fit you?** Enter your birth year: see how much older or younger the name sounds
+  than you, and which names Americans your age actually have.
+- **How it lands (optional AI note).** An open model on Nebius Token Factory describes how
+  the name lands with Americans today. See "Where the open model is used" below.
+
 ## How the number is made
 
 1. Births per year come from the US Social Security Administration's national baby-name
@@ -32,10 +37,26 @@ language model: every lookup reads real birth counts and a real life table.
 It covers people born in the US only and ignores migration. Treat it as a well-grounded
 estimate, not a census.
 
+## Where the open model is used (Nebius Token Factory)
+
+The only AI feature is the optional "How it lands" note. Everything else is arithmetic on
+public records.
+
+- Code: [`functions/api/impression.ts`](functions/api/impression.ts)
+- Endpoint: `https://api.tokenfactory.nebius.com/v1/chat/completions`
+- Model ID: `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`
+- The server computes the name's statistics itself and sends only those to the model, so
+  visitors cannot inject their own prompt, and only names that exist in the records are
+  ever sent.
+- Each name and language is generated once and stored in Cloudflare D1; new generations
+  are capped per day. The app shows the model name and the measured response time next to
+  every note, and labels it as AI-written.
+- The API key is a Cloudflare Pages secret (`NEBIUS_API_KEY`); it is not in this repository.
+
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zustand, Lucide. Static site
-on Cloudflare Pages. The data pipeline is one Python script with no dependencies:
+on Cloudflare Pages, with three small Pages Functions and a D1 database (`schema.sql`). The data pipeline is one Python script with no dependencies:
 
 ```sh
 python3 -I scripts/build_data.py <folder with yobYYYY.txt files> public/data \

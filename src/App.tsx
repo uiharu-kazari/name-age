@@ -2,9 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Check, Link2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Chart } from './components/Chart'
+import { Fit } from './components/Fit'
+import { Impression } from './components/Impression'
 import { cleanName, fetchMeta, fetchShard, hasNonLatin, shardKey } from './lib/data'
 import { STRINGS, type Lang, type Strings, type Who } from './lib/i18n'
 import { computeStats, suggest, type NameStats } from './lib/stats'
+import { fetchStats, track } from './lib/track'
 import { usePrefs } from './store'
 
 const EXAMPLE = 'Linda'
@@ -75,6 +78,19 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
   }, [lang])
+
+  useEffect(() => track('visit'), [])
+  const foundName = stats && !isExample ? stats.name : null
+  useEffect(() => {
+    if (foundName) track('lookup', foundName, usePrefs.getState().lang)
+  }, [foundName])
+  const missedName = notFound ? name : null
+  useEffect(() => {
+    if (missedName) track('miss', missedName, usePrefs.getState().lang)
+  }, [missedName])
+
+  const usage = useQuery({ queryKey: ['usage'], queryFn: fetchStats, staleTime: 60_000, retry: false })
+  const fmt = new Intl.NumberFormat(lang === 'zh' ? 'zh-CN' : 'en-US')
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -189,7 +205,7 @@ export default function App() {
             )}
           </Notice>
         ) : shown ? (
-          <Result stats={shown} t={t} lang={lang} isExample={isExample} busy={!stats} />
+          <Result stats={shown} t={t} lang={lang} isExample={isExample} busy={!stats} onPick={pick} />
         ) : (
           <p className="px-5 font-mono text-sm text-ink-soft sm:px-10">{t.loading}</p>
         )}
@@ -200,7 +216,29 @@ export default function App() {
         <p className="mt-3 max-w-[78ch] text-[15px] leading-relaxed">
           {meta.data ? t.methodBody(meta.data.first, meta.data.last, meta.data.life.label) : ''}
         </p>
-        <p className="mt-4 font-mono text-xs">{t.builtFor}</p>
+        {usage.data && usage.data.recent.length >= 3 && (
+          <p className="mt-6 max-w-[78ch] font-mono text-[13px] leading-relaxed">
+            {t.recent}:{' '}
+            {usage.data.recent.map((n, i) => (
+              <span key={n}>
+                <button
+                  type="button"
+                  onClick={() => pick(n)}
+                  className="cursor-pointer text-ink underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+                >
+                  {n}
+                </button>
+                {i < usage.data.recent.length - 1 ? ', ' : ''}
+              </span>
+            ))}
+          </p>
+        )}
+        <p className="mt-4 font-mono text-xs leading-relaxed">
+          {usage.data && usage.data.lookups >= 10
+            ? `${t.counted(fmt.format(usage.data.lookups), fmt.format(usage.data.active))}. `
+            : ''}
+          {t.privacy} {t.builtFor}
+        </p>
       </footer>
     </div>
   )
@@ -242,9 +280,11 @@ interface ResultProps {
   lang: Lang
   isExample: boolean
   busy: boolean
+  onPick: (name: string) => void
 }
 
-function Result({ stats, t, lang, isExample, busy }: ResultProps) {
+function Result({ stats, t, lang, isExample, busy, onPick }: ResultProps) {
+  const birthYear = usePrefs((s) => s.birthYear)
   const fmt = new Intl.NumberFormat(lang === 'zh' ? 'zh-CN' : 'en-US')
   const age = useCountUp(stats.medianAge)
   const who: Who = stats.femaleShare >= 0.9 ? 'woman' : stats.femaleShare <= 0.1 ? 'man' : 'person'
@@ -263,6 +303,7 @@ function Result({ stats, t, lang, isExample, busy }: ResultProps) {
         return
       }
       await navigator.clipboard.writeText(`${text} ${url}`)
+      track('share', stats.name, lang)
       setCopied(true)
       setTimeout(() => setCopied(false), 2200)
     } catch {
@@ -298,6 +339,9 @@ function Result({ stats, t, lang, isExample, busy }: ResultProps) {
           <p className="mt-4 font-mono text-xs tracking-wide text-ink-soft sm:text-[13px]">
             {stats.medianAge === null ? t.noAgeNote : `${t.yearsOld} · ${t.typicalAge(stats.name)}`}
           </p>
+          {stats.medianAge !== null && stats.totalAlive < 300 && (
+            <p className="mt-1 font-mono text-xs text-stamp">{t.smallSample(fmt.format(Math.round(stats.totalAlive)))}</p>
+          )}
         </div>
 
         <div className="max-w-[46ch] pb-1">
@@ -317,8 +361,15 @@ function Result({ stats, t, lang, isExample, busy }: ResultProps) {
       </section>
 
       <div className="mt-9 sm:mt-10">
-        <Chart stats={stats} lang={lang} />
+        <Chart
+          stats={stats}
+          lang={lang}
+          youYear={birthYear}
+          youLabel={birthYear === null ? undefined : t.youMark(birthYear)}
+        />
       </div>
+
+      <Fit stats={stats} t={t} onPick={onPick} />
 
       <section className="px-5 pt-10 sm:px-10">
         <dl className="grid gap-x-14 sm:grid-cols-2">
@@ -342,6 +393,8 @@ function Result({ stats, t, lang, isExample, busy }: ResultProps) {
           {copied ? t.copied : t.share}
         </button>
       </section>
+
+      <Impression name={stats.name} lang={lang} t={t} />
     </div>
   )
 }
