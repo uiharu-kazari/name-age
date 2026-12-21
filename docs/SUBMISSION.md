@@ -125,6 +125,7 @@ See `CHANGELOG.md` for the full list. Times are JST on 21 December.
 | 12:00 | — | Final submission recorded (receipt KEIGO-TEXT-R1) |
 | 12:10 | v0.6.0 | "Which name is older?" game |
 | 12:14 | v0.6.1 | Enter fix, go arrow, "Looking up…" state from a third peer note (event v5) |
+| 12:16 | v0.6.2 | The name field answers text that arrives without keystrokes |
 
 ## Changes made because of feedback
 
@@ -156,13 +157,14 @@ the builder's handle:
 
 ## Real usage so far
 
-Measured by the site's own anonymous counter (no cookies, no IP addresses). As of 12:09
+Measured by the site's own anonymous counter (no cookies, no IP addresses). As of 12:15
 JST on 21 December, excluding the builder's test visits:
 
-- 6 visitors, 2 completed lookups, 1 AI note requested.
-- Two of the six are the event's peer reviewers; they made both lookups. The other four
-  made one visit each with no lookup. Three of those arrived within two minutes of the
-  submission and are probably the event platform's own checks, though that is a guess.
+- 8 visitors, 3 completed lookups (Vinay, Denis, Kevin), 1 AI note requested.
+- The three lookups match the three event peer reviewers' notes. The other visits made
+  no lookup. Several arrived within minutes of the submission, when the event platform
+  took its own screenshot of the page for the voting card, so they are probably automated
+  checks; that is a guess.
 - One message was posted in the event's café chat at 12:01 with a link tagged `src=cafe`.
   No visit with that tag has been recorded yet.
 - **No outside users can be claimed yet.** The site has not been posted anywhere outside

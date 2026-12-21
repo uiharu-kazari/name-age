@@ -3,7 +3,13 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
-## v0.6.1 — 12:14 (event version v5: changes made in response to peer feedback)
+## v0.6.2 — 12:16
+
+- Follow-up to peer note 3: the name field now also answers when its text changes without
+  keystrokes and Enter is not pressed (autofill, voice typing, scripted input), by
+  listening to the field directly.
+
+## v0.6.1 — 12:14 (event version v5, published 12:15: changes made in response to peer feedback)
 
 A third event reviewer tried v4 and wrote:
 

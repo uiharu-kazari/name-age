@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Link2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chart } from './components/Chart'
 import { Fit } from './components/Fit'
 import { Game } from './components/Game'
@@ -52,6 +52,22 @@ export default function App() {
 
   // the game on its own: opened from a shared score link or the invitation under the name field
   const [playing, setPlaying] = useState(() => new URLSearchParams(location.search).has('play'))
+
+  // Listen to the field directly as well as through React. Autofill, voice typing and
+  // scripted input can change the field in ways React's own change tracking skips, and
+  // the page should answer whatever the field says.
+  const field = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const el = field.current
+    if (!el) return
+    const sync = () => setInput(el.value)
+    el.addEventListener('input', sync)
+    el.addEventListener('change', sync)
+    return () => {
+      el.removeEventListener('input', sync)
+      el.removeEventListener('change', sync)
+    }
+  }, [playing])
 
   const name = typed.length >= 2 ? typed : EXAMPLE
   const isExample = typed.length < 2
@@ -162,6 +178,7 @@ export default function App() {
               <span>{t.askBefore}</span>
               <span className="relative inline-block max-w-full">
                 <input
+                  ref={field}
                   name="name"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
