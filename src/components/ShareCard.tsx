@@ -13,7 +13,7 @@ interface Props {
 
 /** Button that draws a share image for the current name and shows it in an overlay. */
 export function ShareCard({ stats, t, lang }: Props) {
-  const [card, setCard] = useState<{ url: string; file: File } | null>(null)
+  const [card, setCard] = useState<{ url: string; inline: string; file: File } | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -40,7 +40,15 @@ export function ShareCard({ stats, t, lang }: Props) {
     try {
       const blob = await renderCard(stats, t, lang)
       const file = new File([blob], `name-age-${stats.name.toLowerCase()}.png`, { type: 'image/png' })
-      setCard({ url: URL.createObjectURL(blob), file })
+      // In-app browsers (WeChat, Xiaohongshu) can only press-and-hold save an inline
+      // image, not a blob: address, so the preview uses a data URL.
+      const inline = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(blob)
+      })
+      setCard({ url: URL.createObjectURL(blob), inline, file })
       track('card', stats.name, lang)
     } catch {
       setFailed(true)
@@ -73,7 +81,7 @@ export function ShareCard({ stats, t, lang }: Props) {
           onClick={close}
         >
           <img
-            src={card.url}
+            src={card.inline}
             alt={`${stats.name}: ${stats.medianAge ?? ''}`}
             className="max-h-[72dvh] w-auto max-w-full animate-rise shadow-2xl"
             onClick={(e) => e.stopPropagation()}

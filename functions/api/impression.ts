@@ -57,7 +57,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     )
   }
 
-  // Only names that exist in the birth records ever reach the model.
+  // The statistics are worked out here, on the server, from the published records.
   const [metaRes, shardRes] = await Promise.all([
     env.ASSETS.fetch(new URL('/data/meta.json', url)),
     env.ASSETS.fetch(new URL(`/data/n/${name.slice(0, 2).toLowerCase()}.json`, url)),

@@ -3,6 +3,13 @@
 All times are Japan Standard Time (UTC+9) on 21 December 2026. The project started from an
 empty folder at 10:35.
 
+## v0.5.3 — 11:49
+
+- A shared link to a name now previews as that name ("Linda sounds 73") in chats and on
+  social sites. The page itself is unchanged.
+- The share image can be saved by press-and-hold inside in-app browsers such as WeChat
+  and Xiaohongshu.
+
 ## v0.5.2 — 11:47
 
 - Privacy: the public "recently looked up" list now shows only names given to at least
