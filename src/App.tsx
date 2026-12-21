@@ -1,0 +1,347 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Check, Link2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Chart } from './components/Chart'
+import { cleanName, fetchMeta, fetchShard, hasNonLatin, shardKey } from './lib/data'
+import { STRINGS, type Lang, type Strings, type Who } from './lib/i18n'
+import { computeStats, suggest, type NameStats } from './lib/stats'
+import { usePrefs } from './store'
+
+const EXAMPLE = 'Linda'
+
+function useCountUp(value: number | null, ms = 600): number | null {
+  const [shown, setShown] = useState(value)
+  useEffect(() => {
+    if (value === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value)
+      return
+    }
+    let frame = 0
+    const start = performance.now()
+    let from: number | null = null
+    const step = (now: number) => {
+      setShown((prev) => {
+        if (from === null) from = prev ?? value
+        const k = Math.min(1, (now - start) / ms)
+        return Math.round(from + (value - from) * (1 - (1 - k) ** 3))
+      })
+      if (now - start < ms) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [value, ms])
+  return shown
+}
+
+export default function App() {
+  const lang = usePrefs((s) => s.lang)
+  const setLang = usePrefs((s) => s.setLang)
+  const t = STRINGS[lang]
+
+  const [input, setInput] = useState(() => cleanName(new URLSearchParams(location.search).get('n') ?? ''))
+  const [typed, setTyped] = useState(input)
+  useEffect(() => {
+    const id = setTimeout(() => setTyped(cleanName(input)), 320)
+    return () => clearTimeout(id)
+  }, [input])
+
+  const name = typed.length >= 2 ? typed : EXAMPLE
+  const isExample = typed.length < 2
+
+  const meta = useQuery({ queryKey: ['meta'], queryFn: fetchMeta, staleTime: Infinity })
+  const shard = useQuery({
+    queryKey: ['shard', shardKey(name)],
+    queryFn: () => fetchShard(shardKey(name)),
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+  })
+
+  const settled = meta.isSuccess && shard.isSuccess && !shard.isPlaceholderData
+  const record = settled ? shard.data[name] : undefined
+  const stats = useMemo(
+    () => (record && meta.data ? computeStats(name, record, meta.data) : null),
+    [record, meta.data, name],
+  )
+
+  // keep the last good result on screen while the next one loads
+  const [last, setLast] = useState<NameStats | null>(null)
+  if (stats && stats !== last) setLast(stats)
+  const shown = stats ?? last
+
+  const failed = meta.isError || shard.isError
+  const notFound = settled && !record && !isExample
+  const close = notFound && shard.data ? suggest(shard.data, name) : []
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+  }, [lang])
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (stats && !isExample) params.set('n', stats.name)
+    else params.delete('n')
+    const query = params.toString()
+    history.replaceState(null, '', query ? `?${query}` : location.pathname)
+    document.title =
+      stats && !isExample && stats.medianAge !== null
+        ? `${stats.name}: ${stats.medianAge} — Name Age`
+        : 'Name Age — how old does your name sound?'
+  }, [stats, isExample])
+
+  const pick = (value: string) => {
+    setInput(value)
+    setTyped(value)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-[1500px] flex-col">
+      <header className="flex items-start justify-between gap-4 px-5 pt-6 sm:px-10 sm:pt-9">
+        <div>
+          <h1 className="font-display text-[clamp(3rem,8.5vw,6.5rem)] leading-[0.86] font-[620] tracking-[-0.035em]">
+            Name <em className="font-[480] text-stamp">Age</em>
+          </h1>
+          <p className="mt-3 max-w-[40ch] text-[15px] leading-snug text-ink-soft sm:mt-4 sm:text-lg">{t.tagline}</p>
+        </div>
+        <LangToggle lang={lang} onChange={setLang} />
+      </header>
+
+      <form
+        className="px-5 pt-8 sm:px-10 sm:pt-12"
+        onSubmit={(e) => {
+          e.preventDefault()
+          setTyped(cleanName(input))
+          ;(document.activeElement as HTMLElement | null)?.blur()
+        }}
+      >
+        <label className="flex flex-wrap items-baseline gap-x-[0.35em] gap-y-1 font-display text-[clamp(1.7rem,4.6vw,3.25rem)] leading-tight font-[420]">
+          <span>{t.askBefore}</span>
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={t.placeholder}
+            aria-label={t.inputLabel}
+            autoCapitalize="words"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            maxLength={24}
+            className="w-[8.2em] max-w-full border-b-[3px] border-ink bg-transparent pb-0.5 text-stamp italic placeholder:text-ink-soft/55 placeholder:not-italic focus:border-stamp focus:outline-none"
+          />
+          <span>{t.askAfter}</span>
+        </label>
+        <p className="mt-4 font-mono text-[13px] leading-relaxed text-ink-soft sm:text-sm">
+          {hasNonLatin(input) ? (
+            <span className="text-stamp">{t.nonLatin}</span>
+          ) : (
+            <>
+              {t.tryLabel}{' '}
+              {t.tries.map((n, i) => (
+                <span key={n}>
+                  <button
+                    type="button"
+                    onClick={() => pick(n)}
+                    className="cursor-pointer underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+                  >
+                    {n}
+                  </button>
+                  {i < t.tries.length - 1 ? ', ' : ''}
+                </span>
+              ))}
+            </>
+          )}
+        </p>
+      </form>
+
+      <main className="flex-1 pt-8 sm:pt-10" aria-live="polite">
+        {failed ? (
+          <Notice title={t.errorTitle} body={t.errorBody}>
+            <button
+              type="button"
+              onClick={() => {
+                void meta.refetch()
+                void shard.refetch()
+              }}
+              className="cursor-pointer border-2 border-ink px-4 py-2 font-mono text-sm hover:bg-ink hover:text-paper"
+            >
+              {t.retry}
+            </button>
+          </Notice>
+        ) : notFound ? (
+          <Notice title={t.notFoundTitle(name)} body={t.notFoundBody}>
+            {close.length > 0 && (
+              <p className="font-mono text-sm text-ink-soft">
+                {t.didYouMean}:{' '}
+                {close.map((n, i) => (
+                  <span key={n}>
+                    <button
+                      type="button"
+                      onClick={() => pick(n)}
+                      className="cursor-pointer text-ink underline decoration-rule decoration-2 underline-offset-4 hover:text-stamp hover:decoration-stamp"
+                    >
+                      {n}
+                    </button>
+                    {i < close.length - 1 ? ', ' : ''}
+                  </span>
+                ))}
+              </p>
+            )}
+          </Notice>
+        ) : shown ? (
+          <Result stats={shown} t={t} lang={lang} isExample={isExample} busy={!stats} />
+        ) : (
+          <p className="px-5 font-mono text-sm text-ink-soft sm:px-10">{t.loading}</p>
+        )}
+      </main>
+
+      <footer className="mt-16 border-t-2 border-ink px-5 py-8 text-ink-soft sm:px-10">
+        <h2 className="font-mono text-xs tracking-[0.18em] uppercase">{t.method}</h2>
+        <p className="mt-3 max-w-[78ch] text-[15px] leading-relaxed">
+          {meta.data ? t.methodBody(meta.data.first, meta.data.last, meta.data.life.label) : ''}
+        </p>
+        <p className="mt-4 font-mono text-xs">{t.builtFor}</p>
+      </footer>
+    </div>
+  )
+}
+
+function LangToggle({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
+  const item = (code: Lang, label: string) => (
+    <button
+      type="button"
+      onClick={() => onChange(code)}
+      aria-pressed={lang === code}
+      className={`cursor-pointer px-1 py-1 ${lang === code ? 'text-ink underline decoration-stamp decoration-2 underline-offset-4' : 'text-ink-soft hover:text-ink'}`}
+    >
+      {label}
+    </button>
+  )
+  return (
+    <div className="flex shrink-0 items-center gap-1 pt-1 font-mono text-sm">
+      {item('en', 'EN')}
+      <span className="text-rule">/</span>
+      {item('zh', '中文')}
+    </div>
+  )
+}
+
+function Notice({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
+  return (
+    <div className="animate-rise px-5 sm:px-10">
+      <h2 className="font-display text-3xl font-[520] sm:text-5xl">{title}</h2>
+      <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{body}</p>
+      <div className="mt-6">{children}</div>
+    </div>
+  )
+}
+
+interface ResultProps {
+  stats: NameStats
+  t: Strings
+  lang: Lang
+  isExample: boolean
+  busy: boolean
+}
+
+function Result({ stats, t, lang, isExample, busy }: ResultProps) {
+  const fmt = new Intl.NumberFormat(lang === 'zh' ? 'zh-CN' : 'en-US')
+  const age = useCountUp(stats.medianAge)
+  const who: Who = stats.femaleShare >= 0.9 ? 'woman' : stats.femaleShare <= 0.1 ? 'man' : 'person'
+  const majority = stats.femaleShare >= 0.5 ? 'F' : 'M'
+  const majorityShare = majority === 'F' ? stats.femaleShare : 1 - stats.femaleShare
+  const pct = majorityShare > 0.995 ? '>99%' : `${Math.round(majorityShare * 100)}%`
+  const round = (n: number) => fmt.format(n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n))
+
+  const [copied, setCopied] = useState(false)
+  const share = async () => {
+    const url = `${location.origin}/?n=${stats.name}`
+    const text = t.shareText(stats.name, stats.medianAge)
+    try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ title: 'Name Age', text, url })
+        return
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2200)
+    } catch {
+      // the visitor dismissed the share sheet; nothing to do
+    }
+  }
+
+  const facts: [string, string, string?][] = [
+    [
+      t.facts.peak,
+      String(stats.peakYear),
+      t.facts.peakDetail(fmt.format(stats.peakCount), fmt.format(Math.round(stats.peakOneIn)), stats.peakSex),
+    ],
+    [t.facts.alive, round(stats.totalAlive)],
+    [t.facts.everBorn, fmt.format(stats.totalBorn)],
+    [t.facts.split, t.facts.splitValue(pct, majority)],
+    [t.facts.latest(stats.last), fmt.format(stats.latestCount)],
+    [t.facts.trend, t.facts.trendValue[stats.trend]],
+    [t.facts.firstSeen, String(stats.firstSeen)],
+  ]
+
+  return (
+    <div className={`transition-opacity duration-200 ${busy ? 'opacity-45' : ''}`}>
+      <section className="grid items-end gap-x-14 gap-y-7 px-5 sm:px-10 lg:grid-cols-[auto_1fr]">
+        <div>
+          <p className="font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">
+            {isExample ? `${t.example} · ` : ''}
+            {stats.name}
+          </p>
+          <p className="mt-1 font-display text-[clamp(8.5rem,26vw,17rem)] leading-[0.78] font-[380] tracking-[-0.05em] tabular-nums">
+            {age ?? t.noAge}
+          </p>
+          <p className="mt-4 font-mono text-xs tracking-wide text-ink-soft sm:text-[13px]">
+            {stats.medianAge === null ? t.noAgeNote : `${t.yearsOld} · ${t.typicalAge(stats.name)}`}
+          </p>
+        </div>
+
+        <div className="max-w-[46ch] pb-1">
+          <span key={`${stats.name}-${stats.kind}`} className="stamp animate-stamp text-[13px] sm:text-sm">
+            {t.kind[stats.kind]}
+          </span>
+          {stats.medianAge !== null && (
+            <p className="mt-5 font-display text-[1.45rem] leading-[1.25] font-[440] sm:text-[1.9rem]">
+              {t.persona(stats.name, stats.medianAge, who)}{' '}
+              {stats.youngAge !== null && stats.oldAge !== null && stats.oldAge > stats.youngAge
+                ? t.spread(stats.youngAge, stats.oldAge)
+                : ''}
+            </p>
+          )}
+          <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">{t.kindNote[stats.kind]}</p>
+        </div>
+      </section>
+
+      <div className="mt-9 sm:mt-10">
+        <Chart stats={stats} lang={lang} />
+      </div>
+
+      <section className="px-5 pt-10 sm:px-10">
+        <dl className="grid gap-x-14 sm:grid-cols-2">
+          {facts.map(([label, value, detail]) => (
+            <div key={label} className="flex items-baseline justify-between gap-6 border-t border-rule py-3.5">
+              <dt className="font-mono text-xs tracking-wide text-ink-soft sm:text-[13px]">{label}</dt>
+              <dd className="text-right">
+                <span className="font-display text-2xl font-[480] tabular-nums">{value}</span>
+                {detail && <span className="block font-mono text-[11px] text-ink-soft sm:text-xs">{detail}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <button
+          type="button"
+          onClick={share}
+          className="mt-9 inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink px-5 py-3 font-mono text-sm transition-colors hover:bg-ink hover:text-paper"
+        >
+          {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
+          {copied ? t.copied : t.share}
+        </button>
+      </section>
+    </div>
+  )
+}

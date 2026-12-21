@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f4eee1;
+  --color-paper-deep: #e8dfca;
+  --color-ink: #1c1a16;
+  --color-ink-soft: #5f584b;
+  --color-rule: #cbc0a7;
+  --color-stamp: #c5311d;
+  --color-living: #1d5c58;
+
+  --font-display: 'Fraunces Variable', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', STSong,
+    SimSun, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, 'PingFang SC', 'Microsoft YaHei',
+    monospace;
+
+  --animate-stamp: stamp-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-rise: rise 0.5s ease-out both;
+
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      transform: rotate(-11deg) scale(1.55);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-4deg) scale(1);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+html {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Registry paper: a warm sheet with faint ledger rules and a little grain. */
+body {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(130% 70% at 50% 0%, rgb(255 255 255 / 0.6), transparent 62%),
+    repeating-linear-gradient(to bottom, transparent 0 35px, rgb(28 26 22 / 0.045) 35px 36px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-stamp);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 3px;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.5em 0.9em 0.42em;
+  border: 2px solid currentColor;
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper),
+    inset 0 0 0 4px currentColor;
+  color: var(--color-stamp);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  transform-origin: left center;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
